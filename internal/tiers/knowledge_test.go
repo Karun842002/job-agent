@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -286,11 +287,58 @@ func TestSyntheticKnowledgeToProposalIntegration(t *testing.T) {
 	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM tier_proposals WHERE role_family_id=$1", role).Scan(&count); err != nil || count != 1 {
 		t.Fatalf("role proposal count=%d err=%v", count, err)
 	}
+	provisionalTitle := "Synthetic Role " + suffix
+	if _, err := db.ExecContext(ctx, `INSERT INTO career_evidence(fact_key,kind,value,source_ref,version,verified)
+		VALUES($1,'target_title',$2,$3,1,true)`, suffix+"-provisional", provisionalTitle, suffix); err != nil {
+		t.Fatal(err)
+	}
+	provisionalObs := Observation{Location: obs.Location, Title: provisionalTitle}
+	provisionalInput := in
+	provisionalInput.RoleFamilyID = nil
+	var wg sync.WaitGroup
+	errs := make(chan error, 8)
+	createdResults := make(chan bool, 8)
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			value := provisionalObs
+			if i%2 != 0 {
+				value.Title = "  " + strings.ToLower(strings.ReplaceAll(provisionalTitle, " ", "  ")) + "  "
+			}
+			_, created, err := store.ProposeObservedTitle(ctx, provisionalInput, value)
+			errs <- err
+			createdResults <- created
+		}(i)
+	}
+	wg.Wait()
+	close(errs)
+	close(createdResults)
+	for err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	createdCount := 0
+	for created := range createdResults {
+		if created {
+			createdCount++
+		}
+	}
+	if createdCount != 1 {
+		t.Fatalf("created %d provisional proposals, want 1", createdCount)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM role_families WHERE provisional AND lower(name)=lower($1) AND role_tier_id='UNASSIGNED'`, provisionalTitle).Scan(&count); err != nil || count != 1 {
+		t.Fatalf("provisional family count=%d err=%v", count, err)
+	}
 	if _, err := store.SetMode(ctx, ModeChange{StepKey: "tier_proposal", Mode: policy.Off}); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, err := store.ProposeObservation(ctx, in, obs); !errors.Is(err, policy.ErrIntakeDenied) {
 		t.Fatalf("OFF observation: %v", err)
+	}
+	if _, _, err := store.ProposeObservedTitle(ctx, provisionalInput, provisionalObs); !errors.Is(err, policy.ErrIntakeDenied) {
+		t.Fatalf("OFF title observation: %v", err)
 	}
 	if _, err := store.SetMode(ctx, ModeChange{StepKey: "tier_proposal", Mode: policy.Audit}); err != nil {
 		t.Fatal(err)
@@ -298,6 +346,9 @@ func TestSyntheticKnowledgeToProposalIntegration(t *testing.T) {
 	preview, created, err := store.ProposeObservation(ctx, in, obs)
 	if err != nil || created || preview == 0 {
 		t.Fatalf("AUDIT preview=%d created=%v err=%v", preview, created, err)
+	}
+	if id, created, err := store.ProposeObservedTitle(ctx, provisionalInput, provisionalObs); err != nil || created || id == 0 {
+		t.Fatalf("AUDIT title preview=%d created=%v err=%v", id, created, err)
 	}
 	var previewDiff string
 	if err := db.QueryRowContext(ctx, "SELECT diff::text FROM audit_previews WHERE id=$1", preview).Scan(&previewDiff); err != nil {
