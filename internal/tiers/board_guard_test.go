@@ -49,7 +49,7 @@ func TestBoardIntakeGuardIntegration(t *testing.T) {
 	if _, err := tx.ExecContext(ctx, "INSERT INTO source_policies(source,discovery_allowed) VALUES($1,true) ON CONFLICT (source) DO UPDATE SET discovery_allowed=true", host); err != nil {
 		t.Fatal(err)
 	}
-	in := ProposalInput{BoardID: board, CompanyID: company}
+	in := ProposalInput{BoardID: board, CompanyID: company, SourceURL: "https://" + host + "/v1/boards/" + key + "/jobs"}
 	if err := checkBoardIntakeTx(ctx, tx, in, host); !errors.Is(err, policy.ErrSourceUnregistered) {
 		t.Fatalf("missing board permission: %v", err)
 	}
@@ -58,6 +58,11 @@ func TestBoardIntakeGuardIntegration(t *testing.T) {
 	}
 	if err := checkBoardIntakeTx(ctx, tx, in, "api.ashbyhq.com"); err == nil {
 		t.Fatal("provider mismatch allowed")
+	}
+	wrongBoard := in
+	wrongBoard.SourceURL = "https://" + host + "/v1/boards/another/jobs"
+	if err := checkBoardIntakeTx(ctx, tx, wrongBoard, host); err == nil {
+		t.Fatal("different board identity allowed")
 	}
 	if err := checkBoardIntakeTx(ctx, tx, in, host); err != nil {
 		t.Fatalf("permitted board: %v", err)

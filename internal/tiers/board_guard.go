@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"net/url"
 
 	"karun.tech/jobagent/internal/policy"
 )
@@ -26,6 +27,17 @@ func checkBoardIntakeTx(ctx context.Context, tx *sql.Tx, in ProposalInput, host 
 	}
 	if (provider != "greenhouse" || host != "boards-api.greenhouse.io") && (provider != "ashby" || host != "api.ashbyhq.com") {
 		return errors.New("board source does not match provider")
+	}
+	u, err := url.Parse(in.SourceURL)
+	if err != nil {
+		return ErrInvalid
+	}
+	expected := "/v1/boards/" + key + "/jobs"
+	if provider == "ashby" {
+		expected = "/posting-api/job-board/" + key
+	}
+	if u.Path != expected {
+		return errors.New("board source does not match board identity")
 	}
 	for _, source := range []string{host, "board:" + provider + ":" + key} {
 		if err := policy.CheckSourceTx(ctx, tx, source, policy.Discovery); err != nil {
