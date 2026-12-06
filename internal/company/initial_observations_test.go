@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -116,7 +118,7 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	}
 	listing, _ := json.Marshal(map[string]any{"jobs": jobs})
 	validator := NewValidator(db)
-	reads := 0
+	var reads atomic.Int64
 	validator.fetch = func(ctx context.Context, target string, hosts []string, authorize func(context.Context, string) error) (int, []byte, error) {
 		if err := authorize(ctx, host); err != nil {
 			return 0, nil, err
@@ -125,7 +127,7 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 			return 200, listing, nil
 		}
 		if target == "https://"+host+"/v1/boards/"+key+"/jobs" {
-			reads++
+			reads.Add(1)
 			return 200, listing, nil
 		}
 		return 200, []byte(`{"name":"fixture"}`), nil
@@ -136,7 +138,7 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	if _, err := validator.Validate(ctx, board.ID); err != nil {
 		t.Fatal(err)
 	}
-	if reads != 0 {
+	if reads.Load() != 0 {
 		t.Fatal("OFF proposal mode fetched listings")
 	}
 	if _, err := db.ExecContext(ctx, "UPDATE step_defaults SET mode='AUDIT' WHERE policy_version=$1 AND step_key='tier_proposal'", version); err != nil {
@@ -161,13 +163,21 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	if _, err := db.ExecContext(ctx, "UPDATE step_defaults SET mode='LIVE' WHERE policy_version=$1 AND step_key='tier_proposal'", version); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < 2; i++ {
-		if _, err := validator.Validate(ctx, board.ID); err != nil {
+	var wg sync.WaitGroup
+	errs := make(chan error, 4)
+	for i := 0; i < 4; i++ {
+		wg.Add(1)
+		go func() { defer wg.Done(); _, err := validator.Validate(ctx, board.ID); errs <- err }()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	if provider == "greenhouse" && reads != 2 {
-		t.Fatalf("listing reads=%d want one AUDIT and one LIVE read", reads)
+	if provider == "greenhouse" && reads.Load() != 2 {
+		t.Fatalf("listing reads=%d want one AUDIT and one LIVE read", reads.Load())
 	}
 	var companyCount, roleCount, captures int
 	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM tier_proposals WHERE company_id=$1 AND role_family_id IS NULL", company.ID).Scan(&companyCount); err != nil {
