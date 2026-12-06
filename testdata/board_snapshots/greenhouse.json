@@ -1,0 +1,47 @@
+{
+  "provider": "greenhouse",
+  "source": "https://boards-api.greenhouse.io/v1/boards/greenhouse/jobs",
+  "captured_utc": "2026-12-06T14:49:54Z",
+  "jobs": [
+    {
+      "title": "Enterprise Account Manager",
+      "location": "Anywhere in the United States"
+    },
+    {
+      "title": "Enterprise Sales Development Representative",
+      "location": "Anywhere in the United States"
+    },
+    {
+      "title": "Manager, Enterprise Sales",
+      "location": "Anywhere in the United States"
+    },
+    {
+      "title": "Recruiting Operations Consultant, Managed Services",
+      "location": "Anywhere in the United States"
+    },
+    {
+      "title": "Senior Account Executive, Mid-Market",
+      "location": "Anywhere in Ireland"
+    },
+    {
+      "title": "Senior Account Manager",
+      "location": "London, United Kingdom"
+    },
+    {
+      "title": "Senior Account Manager",
+      "location": "Anywhere in the United States"
+    },
+    {
+      "title": "Senior Account Manager",
+      "location": "Anywhere in Ireland"
+    },
+    {
+      "title": "Senior Revenue and Technical Accounting Manager",
+      "location": "Ontario or British Columbia"
+    },
+    {
+      "title": "Senior Revenue Systems Specialist",
+      "location": "Anywhere in the United States"
+    }
+  ]
+}

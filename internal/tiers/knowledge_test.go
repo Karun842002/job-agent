@@ -3,9 +3,11 @@ package tiers
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -13,6 +15,44 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"karun.tech/jobagent/internal/policy"
 )
+
+func TestPublicBoardSnapshotsOffline(t *testing.T) {
+	for _, provider := range []string{"greenhouse", "ashby"} {
+		t.Run(provider, func(t *testing.T) {
+			file, err := os.Open(filepath.Join("..", "..", "testdata", "board_snapshots", provider+".json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer file.Close()
+			var snapshot struct {
+				Provider string `json:"provider"`
+				Source   string `json:"source"`
+				Captured string `json:"captured_utc"`
+				Jobs     []struct {
+					Title    string `json:"title"`
+					Location string `json:"location"`
+				} `json:"jobs"`
+			}
+			decoder := json.NewDecoder(file)
+			decoder.DisallowUnknownFields()
+			if err := decoder.Decode(&snapshot); err != nil {
+				t.Fatal(err)
+			}
+			if snapshot.Provider != provider || snapshot.Source == "" || snapshot.Captured == "" || len(snapshot.Jobs) == 0 || len(snapshot.Jobs) > 10 {
+				t.Fatal("invalid bounded snapshot")
+			}
+			for _, job := range snapshot.Jobs {
+				if job.Title == "" || job.Location == "" {
+					t.Fatal("incomplete job")
+				}
+				facts := []KnowledgeFact{{"experience", "synthetic experience"}, {"preferred_location", job.Location}, {"target_title", job.Title}}
+				if !Relevant(EvaluateObservation(facts, Observation{Title: job.Title, Location: job.Location}, Matches)) {
+					t.Fatal("matching synthetic profile did not qualify snapshot observation")
+				}
+			}
+		})
+	}
+}
 
 func TestEvaluateObservation(t *testing.T) {
 	facts := []KnowledgeFact{{"experience", "synthetic experience"}, {"preferred_location", "London"}, {"target_title", "Platform Engineer"}, {"skill", "Go"}}
