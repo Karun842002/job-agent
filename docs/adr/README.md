@@ -25,6 +25,8 @@ This file is the **index**, not another requirements specification. Each accepte
 
 | [ADR-0010](0010-lift-retention-gates.md) | Lift retention-based operating gates | Accepted (owner instruction) | FR-19, FR-30; #27 | ADR-0007 (retention gates) |
 
+| [ADR-0011](0011-bounded-board-observations.md) | Bounded board observations and reusable test snapshots | Accepted (owner instruction) | FR-25; P1-004; #19 | — |
+
 ## Minimal operating rules
 
 1. **Trigger / pause:** When the agent lacks confidence or cannot determine a consequential next step from approved requirements and evidence, **stop affected work and ask the human**. Record the question and `blocked` state on the Issue. When the answer produces a new requirement/design/implementation decision, an ADR and Issue backlink are mandatory. Ordinary clear, reversible local fixes do not need an ADR.
