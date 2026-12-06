@@ -208,7 +208,21 @@ func TestSyntheticKnowledgeToProposalIntegration(t *testing.T) {
 			}
 		}
 	}()
-	for i, fact := range []KnowledgeFact{{"experience", "synthetic evidence"}, {"preferred_location", "London"}, {"target_title", "Platform Engineer"}, {"skill", "Go"}} {
+	fixture, err := os.ReadFile(filepath.Join("..", "..", "testdata", "board_snapshots", "ashby.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var snapshot struct {
+		Jobs []struct {
+			Title    string `json:"title"`
+			Location string `json:"location"`
+		} `json:"jobs"`
+	}
+	if err := json.Unmarshal(fixture, &snapshot); err != nil || len(snapshot.Jobs) == 0 {
+		t.Fatalf("read board snapshot: %v", err)
+	}
+	job := snapshot.Jobs[0]
+	for i, fact := range []KnowledgeFact{{"experience", "synthetic evidence"}, {"preferred_location", job.Location}, {"target_title", job.Title}, {"skill", "Go"}} {
 		if _, err := db.ExecContext(ctx, `INSERT INTO career_evidence(fact_key,kind,value,source_ref,version,verified)
 			VALUES($1,$2,$3,$4,1,true)`, fmt.Sprintf("%s-%d", suffix, i), fact.Kind, fact.Value, suffix); err != nil {
 			t.Fatal(err)
@@ -229,7 +243,7 @@ func TestSyntheticKnowledgeToProposalIntegration(t *testing.T) {
 	}
 	store := Store{DB: db}
 	in := ProposalInput{CompanyID: company, SourceURL: "https://" + host + "/careers", ExpiresAt: time.Now().Add(time.Hour)}
-	obs := Observation{Location: "London", Title: "Platform Engineer", Skills: []string{"Go"}}
+	obs := Observation{Location: job.Location, Title: job.Title, Skills: []string{"Go"}}
 	if _, created, err := store.ProposeObservation(ctx, in, obs); err != nil || created {
 		t.Fatalf("unreliable source created=%v err=%v", created, err)
 	}
