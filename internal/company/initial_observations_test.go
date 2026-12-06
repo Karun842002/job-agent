@@ -41,7 +41,7 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	if _, err := db.ExecContext(ctx, "INSERT INTO policy_versions(version,global_enabled) VALUES($1,true)", version); err != nil {
 		t.Fatal(err)
 	}
-	for _, step := range []string{"validate_board", "tier_proposal"} {
+	for _, step := range []string{"discover_company", "validate_board", "tier_proposal"} {
 		if _, err := db.ExecContext(ctx, "INSERT INTO step_defaults(policy_version,step_key,mode) VALUES($1,$2,'LIVE')", version, step); err != nil {
 			t.Fatal(err)
 		}
@@ -57,6 +57,7 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	}
 	key := "fixture-" + suffix
 	scope := "board:" + provider + ":" + key
+	careersHost := "careers-" + suffix + ".example"
 	t.Cleanup(func() {
 		cleanup, err := sql.Open("pgx", databaseURL)
 		if err != nil {
@@ -70,18 +71,20 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 		}{
 			{"DELETE FROM tier_proposals WHERE company_id=$1", company.ID},
 			{"DELETE FROM ats_boards WHERE company_id=$1", company.ID},
+			{"DELETE FROM company_seeds WHERE company_id=$1", company.ID},
 			{"DELETE FROM companies WHERE id=$1", company.ID},
 			{"DELETE FROM career_evidence WHERE source_ref=$1", suffix},
 			{"DELETE FROM source_reliability WHERE source=$1", host},
 			{"DELETE FROM source_policies WHERE source=$1", host},
 			{"DELETE FROM source_policies WHERE source=$1", scope},
+			{"DELETE FROM source_policies WHERE source=$1", careersHost},
 		} {
 			if _, err := cleanup.ExecContext(context.Background(), item.query, item.arg); err != nil {
 				t.Error(err)
 			}
 		}
 	})
-	for _, source := range []string{host, scope} {
+	for _, source := range []string{host, scope, careersHost} {
 		if _, err := db.ExecContext(ctx, "INSERT INTO source_policies(source,discovery_allowed) VALUES($1,true)", source); err != nil {
 			t.Fatal(err)
 		}
@@ -89,7 +92,29 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	if _, err := db.ExecContext(ctx, "INSERT INTO source_reliability(source,reliable,evidence_ref,reviewed_at) VALUES($1,true,'fixture',now())", host); err != nil {
 		t.Fatal(err)
 	}
-	board, err := store.CreateBoard(ctx, Board{CompanyID: company.ID, Provider: provider, Key: key})
+	seed, err := store.CreateSeed(ctx, Seed{CompanyID: company.ID, URL: "https://" + careersHost + "/careers"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	boardHost := "boards.greenhouse.io"
+	if provider == "ashby" {
+		boardHost = "jobs.ashbyhq.com"
+	}
+	inspector := NewInspector(db)
+	inspector.fetch = func(ctx context.Context, target string, hosts []string, authorize func(context.Context, string) error) (int, []byte, string, error) {
+		if err := authorize(ctx, careersHost); err != nil {
+			return 0, nil, "", err
+		}
+		return 200, []byte(`<a href="https://` + boardHost + `/` + key + `">Jobs</a>`), target, nil
+	}
+	if found, err := inspector.Discover(ctx, seed.ID); err != nil || len(found) != 1 {
+		t.Fatalf("discover board: %v", err)
+	}
+	var boardID int64
+	if err := db.QueryRowContext(ctx, "SELECT id FROM ats_boards WHERE company_id=$1 AND provider=$2 AND board_key=$3", company.ID, provider, key).Scan(&boardID); err != nil {
+		t.Fatal(err)
+	}
+	board, err := store.GetBoard(ctx, boardID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -225,7 +250,15 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	errs := make(chan error, 4)
 	for i := 0; i < 4; i++ {
 		wg.Add(1)
-		go func() { defer wg.Done(); _, err := validator.Validate(ctx, board.ID); errs <- err }()
+		go func() {
+			defer wg.Done()
+			if _, err := inspector.Discover(ctx, seed.ID); err != nil {
+				errs <- err
+				return
+			}
+			_, err := validator.Validate(ctx, board.ID)
+			errs <- err
+		}()
 	}
 	wg.Wait()
 	close(errs)

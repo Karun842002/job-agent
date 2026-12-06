@@ -336,6 +336,13 @@ func TestSyntheticKnowledgeToProposalIntegration(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM role_families WHERE provisional AND lower(name)=lower($1) AND role_tier_id='UNASSIGNED'`, provisionalTitle).Scan(&count); err != nil || count != 1 {
 		t.Fatalf("provisional family count=%d err=%v", count, err)
 	}
+	distinctTitle := "Other Synthetic Role " + suffix
+	if _, err := db.ExecContext(ctx, `INSERT INTO career_evidence(fact_key,kind,value,source_ref,version,verified) VALUES($1,'target_title',$2,$3,1,true)`, suffix+"-distinct", distinctTitle, suffix); err != nil {
+		t.Fatal(err)
+	}
+	if _, created, err := store.ProposeObservedTitle(ctx, provisionalInput, Observation{Location: obs.Location, Title: distinctTitle}); err != nil || !created {
+		t.Fatalf("distinct role created=%v err=%v", created, err)
+	}
 	if _, err := store.SetMode(ctx, ModeChange{StepKey: "tier_proposal", Mode: policy.Off}); err != nil {
 		t.Fatal(err)
 	}
