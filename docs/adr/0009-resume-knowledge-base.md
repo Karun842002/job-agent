@@ -6,7 +6,7 @@
 - **Approval evidence:** Project conversation, 2026-11-24: “Acceept both ADRs”
 - **Related GitHub Issue:** [#19](https://github.com/Karun842002/job-agent/issues/19)
 - **Issue ADR backlink:** Issue #19 decisions section
-- **Work status:** Accepted; implementation must identify the application database interface and use synthetic fixtures until ingestion is permitted.
+- **Work status:** Accepted; the initial application database interface is implemented with synthetic fixtures. Real candidate ingestion requires the remaining privacy and access controls; ADR-0010 lifted the retention-specific gate.
 - **Affected specification:** FR-25, P1-004, §3.4
 - **Supersedes:** None; ADR-0006 retains the approved qualification rule
 
@@ -46,10 +46,12 @@ Relevance depends on an accessible, appropriately structured source of verified 
 - **Approved/rejected by:** Project owner
 - **Date & evidence:** 2026-11-24, project conversation: “Acceept both ADRs”
 - **Issue backlink:** Issue #19 decisions section
-- **Affected Issue AC revisions and reapproval:** Pending
+- **Affected Issue AC revisions and reapproval:** Owner accepted the decision and issue reconciliation on 2026-11-24; issue #19 AC1–2 and its ADR backlink record the result.
 - **Linked implementation PR:** Pending
 - **Supersession note:** None
 
 ## Chronological addenda
 
 2026-11-24: The owner clarified: “The database from which the system retrieves information to curate the resume for a given job posting is what im referring to as the resume knowledge base.” The owner also responded “Acceept both ADRs” to the explicit acceptance and issue reconciliation request. This identifies the application’s resume evidence database, without specifying a concrete schema or deployed instance.
+
+2026-12-06: The initial interface is a versioned `career_evidence` table in the application database, exercised using synthetic fixtures. The earlier table entries and proposed-decision text record the state before acceptance; the resolution above and issue #19 record the subsequent approval. ADR-0010 lifted the retention-specific ingestion gate while preserving other privacy and access controls.
