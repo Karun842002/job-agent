@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,9 +12,17 @@ import (
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"karun.tech/jobagent/internal/policy"
 )
 
 func TestInitialBoardRelevanceOfflineIntegration(t *testing.T) {
+	for _, provider := range []string{"greenhouse", "ashby"} {
+		t.Run(provider, func(t *testing.T) { testInitialBoardRelevance(t, provider) })
+	}
+}
+
+func testInitialBoardRelevance(t *testing.T, provider string) {
+	t.Helper()
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
 		t.Skip("TEST_DATABASE_URL required")
@@ -40,8 +49,11 @@ func TestInitialBoardRelevanceOfflineIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	host := "boards-api.greenhouse.io"
+	if provider == "ashby" {
+		host = "api.ashbyhq.com"
+	}
 	key := "fixture-" + suffix
-	scope := "board:greenhouse:" + key
+	scope := "board:" + provider + ":" + key
 	t.Cleanup(func() {
 		cleanup, err := sql.Open("pgx", databaseURL)
 		if err != nil {
@@ -74,11 +86,11 @@ func TestInitialBoardRelevanceOfflineIntegration(t *testing.T) {
 	if _, err := db.ExecContext(ctx, "INSERT INTO source_reliability(source,reliable,evidence_ref,reviewed_at) VALUES($1,true,'fixture',now())", host); err != nil {
 		t.Fatal(err)
 	}
-	board, err := store.CreateBoard(ctx, Board{CompanyID: company.ID, Provider: "greenhouse", Key: key})
+	board, err := store.CreateBoard(ctx, Board{CompanyID: company.ID, Provider: provider, Key: key})
 	if err != nil {
 		t.Fatal(err)
 	}
-	file, err := os.ReadFile(filepath.Join("..", "..", "testdata", "board_snapshots", "greenhouse.json"))
+	file, err := os.ReadFile(filepath.Join("..", "..", "testdata", "board_snapshots", provider+".json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,12 +111,18 @@ func TestInitialBoardRelevanceOfflineIntegration(t *testing.T) {
 		}
 	}
 	jobs := []map[string]any{{"title": job.Title, "location": map[string]string{"name": job.Location}}}
+	if provider == "ashby" {
+		jobs = []map[string]any{{"title": job.Title, "location": job.Location, "isListed": true}}
+	}
 	listing, _ := json.Marshal(map[string]any{"jobs": jobs})
 	validator := NewValidator(db)
 	reads := 0
 	validator.fetch = func(ctx context.Context, target string, hosts []string, authorize func(context.Context, string) error) (int, []byte, error) {
 		if err := authorize(ctx, host); err != nil {
 			return 0, nil, err
+		}
+		if provider == "ashby" {
+			return 200, listing, nil
 		}
 		if target == "https://"+host+"/v1/boards/"+key+"/jobs" {
 			reads++
@@ -148,7 +166,7 @@ func TestInitialBoardRelevanceOfflineIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if reads != 2 {
+	if provider == "greenhouse" && reads != 2 {
 		t.Fatalf("listing reads=%d want one AUDIT and one LIVE read", reads)
 	}
 	var companyCount, roleCount, captures int
@@ -163,6 +181,15 @@ func TestInitialBoardRelevanceOfflineIntegration(t *testing.T) {
 	}
 	if companyCount != 1 || roleCount != 1 || captures != 1 {
 		t.Fatalf("company=%d role=%d captures=%d", companyCount, roleCount, captures)
+	}
+	if _, err := db.ExecContext(ctx, "UPDATE source_policies SET discovery_allowed=false WHERE source=$1", scope); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := validator.Validate(ctx, board.ID); !errors.Is(err, policy.ErrCapabilityDenied) {
+		t.Fatalf("revoked board permission: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, "UPDATE source_policies SET discovery_allowed=true WHERE source=$1", scope); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := db.ExecContext(ctx, "UPDATE step_defaults SET mode='AUDIT' WHERE policy_version=$1 AND step_key='tier_proposal'", version); err != nil {
 		t.Fatal(err)
