@@ -27,7 +27,7 @@ This file is the **index**, not another requirements specification. Each accepte
 
 | [ADR-0011](0011-bounded-board-observations.md) | Bounded board observations and reusable test snapshots | Accepted (owner instruction) | FR-25; P1-004; #19 | — |
 
-| [ADR-0012](0012-provisional-title-categories.md) | Exact titles as provisional role categories | Proposed | FR-25; P1-004; #19 | — |
+| [ADR-0012](0012-provisional-title-categories.md) | Exact titles as provisional role categories | Accepted (owner instruction) | FR-25; P1-004; #19 | — |
 
 ## Minimal operating rules
 

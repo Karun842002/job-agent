@@ -1,9 +1,9 @@
 # ADR-0012: Exact titles as provisional role categories
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-06
 - **Decision owner / approver:** Project owner
-- **Approval evidence:** Pending explicit acceptance of this ADR and issue reconciliation.
+- **Approval evidence:** Project conversation, 2026-12-06: “Accept ADR and issue changes”.
 - **Related GitHub Issue:** [#19](https://github.com/Karun842002/job-agent/issues/19)
 - **Issue ADR backlink:** Issue #19 decisions section
 - **Affected specification:** FR-25, P1-004, §3.4
@@ -13,7 +13,7 @@
 
 Issue #19 requires deduplicated prompts for newly relevant role categories. Job board titles do not inherently identify a role family, and the product does not define an automatic grouping rule. The agent asked whether to use exact titles provisionally or require operator-defined role-family criteria. On 2026-12-06 the owner selected “Use exact titles as provisional categories”.
 
-## Options and proposed decision
+## Options and decision
 
 Treat a job's exact title as a provisional category when no existing role family matches, deduplicating equivalent exact titles. The alternative is to require operator-defined family criteria, which avoids title proliferation but cannot discover wholly new categories automatically. Provisional categories remain unassigned and require human tier decisions; no application permission is inferred. Case and whitespace normalization can prevent superficial duplicates while retaining the original display title.
 
@@ -23,7 +23,7 @@ Closely related titles may create separate prompts. Verify distinct titles remai
 
 ## Resolution and issue reconciliation
 
-- **Approved by:** Pending.
+- **Approved by:** Project owner, 2026-12-06; “Accept ADR and issue changes”.
 - **Issue backlink:** [#19](https://github.com/Karun842002/job-agent/issues/19), AC1–2.
-- **Issue reapproval:** Pending explicit owner acceptance of this decision and corresponding issue change.
+- **Issue reapproval:** Owner explicitly accepted the decision and corresponding issue changes on 2026-12-06.
 - **Implementation PR:** Pending.
