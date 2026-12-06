@@ -209,5 +209,18 @@ func (v *Validator) Validate(ctx context.Context, id int64) (ValidationResult, e
 	if err := v.setResult(ctx, board, "verified", capabilities, guard, host, true); err != nil {
 		return ValidationResult{}, err
 	}
+	needed, proposalMode, err := v.needsInitialRead(ctx, host, board.CompanyID)
+	if err != nil {
+		return ValidationResult{}, err
+	}
+	if needed {
+		observations, source, err := v.initialObservations(ctx, board, guard, host, data, proposalMode)
+		if err != nil {
+			return ValidationResult{}, err
+		}
+		if err := v.proposeInitial(ctx, board, source, observations); err != nil {
+			return ValidationResult{}, err
+		}
+	}
 	return result, nil
 }

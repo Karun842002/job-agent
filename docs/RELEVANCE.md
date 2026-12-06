@@ -19,9 +19,20 @@ source, and a title or skills match. It checks source permission and the current
 no prompt; AUDIT writes an isolated preview. Company and role identity
 constraints prevent duplicate prompts.
 
-The evidence schema and evaluation path currently have synthetic fixture
-coverage only. There is no candidate evidence ingestion or verification UI in
-this phase. Before using real candidate data, provide the encryption, access
-controls and explicit fact-verification workflow required by the product
-specification. The job-observation producer is awaiting the scope decision on
-issue #19; the evaluator alone does not automatically fetch job postings.
+After successful LIVE board validation, a source with an explicit reliable
+assessment and a sufficiently populated verified evidence database can supply
+a bounded initial listing observation. The minimal title/location observations
+are stored once per board identity and reused for subsequent relevance checks.
+The initial read is skipped when the proposal mode is OFF. AUDIT can inspect
+and preview without storing an observation or proposal. Pending prompts use a
+far-future expiry until a review deadline is configured; this does not promise
+automatic deletion. Unmatched exact titles become provisional unassigned role
+families; case and whitespace variants share a prompt.
+
+The current provider reader extracts titles and locations only, so it does not
+yet provide skills from posting content. Skills-only production detection is
+incomplete and must not be reported as passing. The evidence schema and
+evaluation path currently have synthetic candidate fixture coverage only.
+There is no candidate evidence ingestion or verification UI in this phase.
+Before using real candidate data, provide the encryption, access controls and
+explicit fact-verification workflow required by the product specification.
