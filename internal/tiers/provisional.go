@@ -39,6 +39,9 @@ func (s Store) proposeObservedTitleOnce(ctx context.Context, in ProposalInput, o
 		return 0, false, err
 	}
 	defer tx.Rollback()
+	if err := checkBoardIntakeTx(ctx, tx, in, host); err != nil {
+		return 0, false, err
+	}
 	facts, err := loadKnowledge(ctx, tx)
 	if err != nil {
 		return 0, false, err
@@ -60,17 +63,6 @@ func (s Store) proposeObservedTitleOnce(ctx context.Context, in ProposalInput, o
 	}
 	if decision.Mode == policy.Off {
 		return 0, false, policy.ErrIntakeDenied
-	}
-	if decision.Mode == policy.Audit {
-		diff, err := json.Marshal(map[string]any{"company_id": in.CompanyID, "would_create_role_proposal": true})
-		if err != nil {
-			return 0, false, err
-		}
-		id, err := audit.SavePreviewTx(ctx, tx, audit.Preview{PolicySnapshotID: snapshot, StepRunID: fmt.Sprintf("proposal:%d", in.CompanyID), Diff: diff})
-		if err != nil {
-			return 0, false, err
-		}
-		return id, false, tx.Commit()
 	}
 	title := strings.Join(strings.Fields(observed.Title), " ")
 	rows, err := tx.QueryContext(ctx, `SELECT id,role_tier_id FROM role_families WHERE lower(regexp_replace(btrim(name),'[[:space:]]+',' ','g'))=lower(regexp_replace(btrim($1),'[[:space:]]+',' ','g')) ORDER BY id LIMIT 2 FOR SHARE`, title)
@@ -97,6 +89,17 @@ func (s Store) proposeObservedTitleOnce(ctx context.Context, in ProposalInput, o
 	}
 	if count == 1 && tier != "UNASSIGNED" {
 		return 0, false, tx.Commit()
+	}
+	if decision.Mode == policy.Audit {
+		diff, err := json.Marshal(map[string]any{"company_id": in.CompanyID, "would_create_role_proposal": true})
+		if err != nil {
+			return 0, false, err
+		}
+		id, err := audit.SavePreviewTx(ctx, tx, audit.Preview{PolicySnapshotID: snapshot, StepRunID: fmt.Sprintf("proposal:%d", in.CompanyID), Diff: diff})
+		if err != nil {
+			return 0, false, err
+		}
+		return id, false, tx.Commit()
 	}
 	if count == 0 {
 		if err := tx.QueryRowContext(ctx, `INSERT INTO role_families(name,provisional) VALUES($1,true) RETURNING id`, title).Scan(&id); err != nil {

@@ -21,8 +21,11 @@ type ProposalInput struct {
 	CompanyID    int64
 	RoleFamilyID *int64
 	SourceURL    string
-	evidence     RelevanceEvidence
-	ExpiresAt    time.Time
+	// BoardID binds a board-derived observation to its validation policy.
+	// Zero is reserved for non-board test or intake callers.
+	BoardID   int64
+	evidence  RelevanceEvidence
+	ExpiresAt time.Time
 }
 
 func validateProposalInput(in ProposalInput) (string, error) {
@@ -84,6 +87,9 @@ func (s Store) proposeObservationOnce(ctx context.Context, in ProposalInput, obs
 		return 0, false, err
 	}
 	defer tx.Rollback()
+	if err := checkBoardIntakeTx(ctx, tx, in, host); err != nil {
+		return 0, false, err
+	}
 	facts, err := loadKnowledge(ctx, tx)
 	if err != nil {
 		return 0, false, err
