@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"karun.tech/jobagent/internal/platform/skillterms"
 )
 
 // KnowledgeFact is the latest version of a candidate-provided evidence fact.
@@ -21,6 +23,8 @@ type Observation struct {
 	Location string
 	Title    string
 	Skills   []string
+	// SkillTerms contains public posting-text fingerprints, never profile facts.
+	SkillTerms []string
 }
 
 type evidenceQuerier interface {
@@ -122,11 +126,33 @@ func EvaluateObservation(facts []KnowledgeFact, observed Observation, reliabilit
 			skills = append(skills, fact.Value)
 		}
 	}
+	skillMatch := compareObserved(skills, observed.Skills)
+	if skillMatch != Matches && len(skills) > 0 && len(observed.SkillTerms) > 0 {
+		index := make(map[string]struct{}, len(observed.SkillTerms))
+		for _, term := range observed.SkillTerms {
+			index[term] = struct{}{}
+		}
+		skillMatch = NoMatch
+		unknown := false
+		for _, skill := range skills {
+			if !skillterms.Supported(skill) {
+				unknown = true
+				continue
+			}
+			if skillterms.Match(index, skill) {
+				skillMatch = Matches
+				break
+			}
+		}
+		if skillMatch != Matches && unknown {
+			skillMatch = Unknown
+		}
+	}
 	return RelevanceEvidence{
 		Geography:      compareObserved(locations, []string{observed.Location}),
 		CareerEvidence: career,
 		ReliableSource: reliability,
 		Title:          compareObserved(titles, []string{observed.Title}),
-		Skills:         compareObserved(skills, observed.Skills),
+		Skills:         skillMatch,
 	}
 }

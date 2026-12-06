@@ -14,6 +14,7 @@ import (
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"karun.tech/jobagent/internal/platform/skillterms"
 	"karun.tech/jobagent/internal/policy"
 )
 
@@ -80,6 +81,10 @@ func TestEvaluateObservation(t *testing.T) {
 	}
 	if got := EvaluateObservation(nil, Observation{}, Unknown); got != (RelevanceEvidence{}) {
 		t.Fatalf("missing data must remain unknown: %+v", got)
+	}
+	tooLong := []KnowledgeFact{{Kind: "skill", Value: "a skill with five separate words"}}
+	if got := EvaluateObservation(tooLong, Observation{SkillTerms: skillterms.Fingerprint("a skill with five separate words")}, Matches); got.Skills != Unknown {
+		t.Fatalf("unsupported skill should remain unknown: %+v", got)
 	}
 }
 

@@ -30,8 +30,12 @@ func (v *Validator) initialObservations(ctx context.Context, board Board, guard 
 		return nil, "", err
 	}
 	var saved []byte
-	err = tx.QueryRowContext(ctx, `SELECT observations FROM initial_board_observations WHERE board_id=$1 AND provider=$2 AND board_key=$3`, board.ID, board.Provider, board.Key).Scan(&saved)
+	var skillIndexVersion int
+	err = tx.QueryRowContext(ctx, `SELECT observations,skill_index_version FROM initial_board_observations WHERE board_id=$1 AND provider=$2 AND board_key=$3`, board.ID, board.Provider, board.Key).Scan(&saved, &skillIndexVersion)
 	if err == nil {
+		if skillIndexVersion != 1 {
+			return nil, "", errors.New("initial board capture lacks the current skill index; a reviewed recapture is required")
+		}
 		var jobs []tiers.Observation
 		if err := json.Unmarshal(saved, &jobs); err != nil {
 			return nil, "", err
@@ -63,7 +67,9 @@ func (v *Validator) initialObservations(ctx context.Context, board Board, guard 
 			return guard.authorize(ctx, requestHost)
 		}
 		fetchCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
-		status, body, fetchErr := v.fetch(fetchCtx, source, []string{host}, authorize)
+		// The content flag supplies descriptions for deterministic skills evidence;
+		// only public-text fingerprints, never descriptions, are persisted.
+		status, body, fetchErr := v.fetch(fetchCtx, source+"?content=true", []string{host}, authorize)
 		cancel()
 		if fetchErr != nil {
 			return nil, "", fetchErr
