@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -119,6 +120,7 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	listing, _ := json.Marshal(map[string]any{"jobs": jobs})
 	validator := NewValidator(db)
 	var reads atomic.Int64
+	var mutateBoard atomic.Bool
 	validator.fetch = func(ctx context.Context, target string, hosts []string, authorize func(context.Context, string) error) (int, []byte, error) {
 		if err := authorize(ctx, host); err != nil {
 			return 0, nil, err
@@ -128,6 +130,11 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 		}
 		if target == "https://"+host+"/v1/boards/"+key+"/jobs" {
 			reads.Add(1)
+			if mutateBoard.Load() {
+				if _, err := db.ExecContext(ctx, "UPDATE ats_boards SET board_key=$1 WHERE id=$2", key+"-changed", board.ID); err != nil {
+					return 0, nil, err
+				}
+			}
 			return 200, listing, nil
 		}
 		return 200, []byte(`{"name":"fixture"}`), nil
@@ -140,6 +147,23 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 	}
 	if reads.Load() != 0 {
 		t.Fatal("OFF proposal mode fetched listings")
+	}
+	if provider == "greenhouse" {
+		if _, err := db.ExecContext(ctx, "UPDATE step_defaults SET mode='LIVE' WHERE policy_version=$1 AND step_key='tier_proposal'", version); err != nil {
+			t.Fatal(err)
+		}
+		mutateBoard.Store(true)
+		if _, err := validator.Validate(ctx, board.ID); err == nil || !strings.Contains(err.Error(), "board changed during initial read") {
+			t.Fatalf("changed board accepted: %v", err)
+		}
+		mutateBoard.Store(false)
+		if _, err := db.ExecContext(ctx, "UPDATE ats_boards SET board_key=$1 WHERE id=$2", key, board.ID); err != nil {
+			t.Fatal(err)
+		}
+		var count int
+		if err := db.QueryRowContext(ctx, "SELECT count(*) FROM initial_board_observations WHERE board_id=$1", board.ID).Scan(&count); err != nil || count != 0 {
+			t.Fatalf("changed board cached: %d %v", count, err)
+		}
 	}
 	if _, err := db.ExecContext(ctx, "UPDATE step_defaults SET mode='AUDIT' WHERE policy_version=$1 AND step_key='tier_proposal'", version); err != nil {
 		t.Fatal(err)
@@ -176,8 +200,8 @@ func testInitialBoardRelevance(t *testing.T, provider string) {
 			t.Fatal(err)
 		}
 	}
-	if provider == "greenhouse" && reads.Load() != 2 {
-		t.Fatalf("listing reads=%d want one AUDIT and one LIVE read", reads.Load())
+	if provider == "greenhouse" && reads.Load() != 3 {
+		t.Fatalf("listing reads=%d want one changed-board, one AUDIT and one LIVE read", reads.Load())
 	}
 	var companyCount, roleCount, captures int
 	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM tier_proposals WHERE company_id=$1 AND role_family_id IS NULL", company.ID).Scan(&companyCount); err != nil {
