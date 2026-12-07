@@ -105,13 +105,16 @@ func Complete(ctx context.Context, db *sql.DB, c Completion, authorize func(cont
 		return err
 	}
 	defer tx.Rollback()
-	var token string
-	err = tx.QueryRowContext(ctx, `SELECT lease_token FROM board_poll_schedule WHERE board_id=$1 AND lease_token=$2 AND lease_expires_at > now() FOR UPDATE`, c.Lease.BoardID, c.Lease.Token).Scan(&token)
+	var token, provider, boardKey string
+	err = tx.QueryRowContext(ctx, `SELECT s.lease_token,b.provider,b.board_key FROM board_poll_schedule s JOIN ats_boards b ON b.id=s.board_id WHERE s.board_id=$1 AND s.lease_token=$2 AND s.lease_expires_at > clock_timestamp() FOR UPDATE OF s FOR SHARE OF b`, c.Lease.BoardID, c.Lease.Token).Scan(&token, &provider, &boardKey)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrLeaseLost
 	}
 	if err != nil {
 		return err
+	}
+	if provider != c.Lease.Provider || boardKey != c.Lease.BoardKey {
+		return errors.New("board identity changed during poll")
 	}
 	if err := authorize(ctx, tx); err != nil {
 		return fmt.Errorf("poll commit authorization: %w", err)

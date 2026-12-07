@@ -136,6 +136,12 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 		t.Fatal(err)
 	}
 	completion := Completion{Lease: reclaimed, Snapshot: snapshot, StartedAt: now, FinishedAt: now, NextDue: now.Add(time.Hour), TraceID: "trace", CompanyTier: "T1"}
+	mismatch := completion
+	mismatch.Lease.BoardKey = "other"
+	mismatch.Snapshot.BoardKey = "other"
+	if err := Complete(ctx, db, mismatch, func(context.Context, *sql.Tx) error { return nil }); err == nil {
+		t.Fatal("mismatched board identity accepted")
+	}
 	deny := func(context.Context, *sql.Tx) error { return errors.New("denied") }
 	if err := Complete(ctx, db, completion, deny); err == nil {
 		t.Fatal("denied completion succeeded")
