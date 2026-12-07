@@ -55,9 +55,6 @@ func Ingest(ctx context.Context, db *sql.DB, runID int64, grace time.Duration, a
 		if _, err = tx.ExecContext(ctx, `DELETE FROM catalog_pending_attempts WHERE run_id=$1`, runID); err != nil {
 			return err
 		}
-		if _, err = tx.ExecContext(ctx, `DELETE FROM catalog_pending_attempts WHERE run_id=$1`, runID); err != nil {
-			return err
-		}
 		if _, err = tx.ExecContext(ctx, `INSERT INTO catalog_ingested_snapshots(run_id) VALUES($1)`, runID); err != nil {
 			return err
 		}
