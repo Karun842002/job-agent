@@ -23,3 +23,21 @@ For Linux or WSL with a running cron service, example entries are:
 Schedules and paths must be configured for the deployment. Discovery and polling
 run independently from the monitor. See the specification §9.1 for run history,
 concurrency, monitoring and alerting requirements.
+
+## Invocation wrapper
+
+Build `go build -o /path/to/cron-wrapper ./cmd/cron-wrapper`, apply the current
+migrations, and provide `DATABASE_URL` to cron through its deployment's secret
+configuration. For example, once the production poller is implemented:
+
+```cron
+*/10 * * * * /path/to/cron-wrapper -job poll-boards -log /private/path/poll.jsonl -- /path/to/job-agent poll-boards --once
+```
+
+The wrapper records a running invocation in PostgreSQL before starting the child
+and writes start and finish events to an owner-only JSONL file. The database
+record remains `RUNNING` if the wrapper or host stops before recording the
+finish, allowing the independent monitor to detect a stuck invocation. A child
+failure is recorded and its exit status is returned. If the history store or log
+is unavailable, the wrapper reports an error. The logged scheduled time is the
+observed start time because cron does not supply its intended tick time.
