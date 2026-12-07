@@ -47,9 +47,27 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 		db.ExecContext(ctx, `DELETE FROM ats_boards WHERE id=$1`, boardID)
 		db.ExecContext(ctx, `DELETE FROM companies WHERE id=$1`, companyID)
 	})
-	if _, err = db.ExecContext(ctx, `INSERT INTO board_poll_schedule(board_id) VALUES($1)`, boardID); err != nil {
+	if _, err = db.ExecContext(ctx, `UPDATE ats_boards SET state='verified' WHERE id=$1`, boardID); err != nil {
 		t.Fatal(err)
 	}
+	added, err := EnsureSchedules(ctx, db)
+	if err != nil || added != 1 {
+		t.Fatalf("schedules added=%d error=%v", added, err)
+	}
+	added, err = EnsureSchedules(ctx, db)
+	if err != nil || added != 0 {
+		t.Fatalf("repeated schedules added=%d error=%v", added, err)
+	}
+	if _, err = db.ExecContext(ctx, `UPDATE ats_boards SET state='inactive' WHERE id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = ClaimDue(ctx, db, time.Minute); !errors.Is(err, sql.ErrNoRows) {
+		t.Fatalf("inactive board claimed: %v", err)
+	}
+	if _, err = db.ExecContext(ctx, `UPDATE ats_boards SET state='verified' WHERE id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -137,6 +155,15 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 		t.Fatal(err)
 	}
 	completion := Completion{Lease: reclaimed, Snapshot: snapshot, StartedAt: now, FinishedAt: now, NextDue: now.Add(time.Hour), TraceID: "trace", CompanyTier: "T1"}
+	if _, err := db.ExecContext(ctx, `UPDATE ats_boards SET state='inactive' WHERE id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+	if err := Complete(ctx, db, completion, func(context.Context, *sql.Tx) error { return nil }); err == nil {
+		t.Fatal("inactive board snapshot accepted")
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE ats_boards SET state='verified' WHERE id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
 	mismatch := completion
 	mismatch.Lease.BoardKey = "other"
 	mismatch.Snapshot.BoardKey = "other"

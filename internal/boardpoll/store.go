@@ -33,10 +33,11 @@ func ClaimDue(ctx context.Context, db *sql.DB, duration time.Duration) (Lease, e
 	token := hex.EncodeToString(entropy[:])
 	var lease Lease
 	err := db.QueryRowContext(ctx, `WITH due AS (
- SELECT board_id FROM board_poll_schedule
- WHERE next_due_at <= now() AND dead_lettered_at IS NULL
- AND (lease_expires_at IS NULL OR lease_expires_at <= now())
- ORDER BY next_due_at, board_id FOR UPDATE SKIP LOCKED LIMIT 1
+ SELECT s.board_id FROM board_poll_schedule s JOIN ats_boards b ON b.id=s.board_id
+ WHERE s.next_due_at <= now() AND s.dead_lettered_at IS NULL
+ AND (s.lease_expires_at IS NULL OR s.lease_expires_at <= now())
+ AND b.state IN ('verified','degraded') AND b.provider IN ('greenhouse','ashby')
+ ORDER BY s.next_due_at, s.board_id FOR UPDATE OF s SKIP LOCKED LIMIT 1
  ), claimed AS (
  UPDATE board_poll_schedule s SET lease_token=$1,
  lease_expires_at=now()+($2 * interval '1 second')
@@ -106,15 +107,15 @@ func Complete(ctx context.Context, db *sql.DB, c Completion, authorize func(cont
 		return err
 	}
 	defer tx.Rollback()
-	var token, provider, boardKey string
-	err = tx.QueryRowContext(ctx, `SELECT s.lease_token,b.provider,b.board_key FROM board_poll_schedule s JOIN ats_boards b ON b.id=s.board_id WHERE s.board_id=$1 AND s.lease_token=$2 AND s.lease_expires_at > clock_timestamp() FOR UPDATE OF s FOR SHARE OF b`, c.Lease.BoardID, c.Lease.Token).Scan(&token, &provider, &boardKey)
+	var token, provider, boardKey, boardState string
+	err = tx.QueryRowContext(ctx, `SELECT s.lease_token,b.provider,b.board_key,b.state FROM board_poll_schedule s JOIN ats_boards b ON b.id=s.board_id WHERE s.board_id=$1 AND s.lease_token=$2 AND s.lease_expires_at > clock_timestamp() FOR UPDATE OF s FOR SHARE OF b`, c.Lease.BoardID, c.Lease.Token).Scan(&token, &provider, &boardKey, &boardState)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrLeaseLost
 	}
 	if err != nil {
 		return err
 	}
-	if provider != c.Lease.Provider || boardKey != c.Lease.BoardKey {
+	if provider != c.Lease.Provider || boardKey != c.Lease.BoardKey || (boardState != "verified" && boardState != "degraded") {
 		return errors.New("board identity changed during poll")
 	}
 	if err := authorize(ctx, tx); err != nil {
@@ -199,4 +200,19 @@ func RecordFailure(ctx context.Context, db *sql.DB, failure Failure) error {
 		return ErrLeaseLost
 	}
 	return tx.Commit()
+}
+
+// EnsureSchedules adds verified or degraded supported boards to the durable schedule.
+// Existing due times, leases and dead-letter state are preserved.
+func EnsureSchedules(ctx context.Context, db *sql.DB) (int64, error) {
+	if db == nil {
+		return 0, errors.New("database is required")
+	}
+	result, err := db.ExecContext(ctx, `INSERT INTO board_poll_schedule(board_id)
+ SELECT id FROM ats_boards WHERE state IN ('verified','degraded') AND provider IN ('greenhouse','ashby')
+ ON CONFLICT(board_id) DO NOTHING`)
+	if err != nil {
+		return 0, fmt.Errorf("initialize board schedules: %w", err)
+	}
+	return result.RowsAffected()
 }
