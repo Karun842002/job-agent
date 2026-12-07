@@ -59,3 +59,10 @@ configuration should be reviewed before scheduling live polling.
 Review dead-lettered boards with `go run ./cmd/admin boards failures`.
 The command returns up to 100 records ordered by board ID. Pass `--after ID`
 to retrieve the next page. Review the source and tier policy before retrying.
+
+After polling, the command processes up to 100 pending stored snapshots into the
+catalog under the current board and per-job policy. It retries pending snapshots
+on later ticks. Set `CATALOG_CLOSURE_GRACE` to a positive Go duration to change
+the default 24-hour closure grace. Closure also requires at least two complete
+live snapshots in which the job is absent. This is a vacancy-state grace period,
+not a data-retention setting.

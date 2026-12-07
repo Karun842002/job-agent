@@ -61,9 +61,9 @@ func TestPollBoardsCachedModes(t *testing.T) {
 		`INSERT INTO policy_tiers(id,axis,name,enabled,version,settings) VALUES ('TEST','company','Test',true,1,'{"poll_interval":"1h"}'),('ROLE','role','Role',true,1,'{}')`,
 		`INSERT INTO companies(name,domain,company_tier_id) VALUES('Test','test.invalid','TEST')`,
 		`INSERT INTO ats_boards(company_id,provider,board_key,state) SELECT id,'greenhouse','test','verified' FROM companies WHERE domain='test.invalid'`,
-		`INSERT INTO role_families(name,role_tier_id) VALUES('Role','ROLE')`,
+		`INSERT INTO role_families(name,role_tier_id) VALUES('Engineer','ROLE')`,
 		`UPDATE policy_versions SET global_enabled=true WHERE version=1`,
-		`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key='poll_jobs'`,
+		`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key IN ('poll_jobs','normalise_jobs')`,
 		`INSERT INTO source_policies(source,poll_allowed) VALUES('boards-api.greenhouse.io',true),('board:greenhouse:test',true)`,
 	}
 	for _, statement := range setup {
@@ -225,6 +225,10 @@ func TestPollBoardsCachedModes(t *testing.T) {
 				t.Fatalf("exception count=%d error=%v", count, err)
 			}
 		}
+	}
+	var catalogJobs int
+	if err = db.QueryRow(`SELECT count(*) FROM jobs WHERE source_class='offline'`).Scan(&catalogJobs); err != nil || catalogJobs != 1 {
+		t.Fatalf("cached catalog jobs=%d error=%v", catalogJobs, err)
 	}
 	var snapshots, previews int
 	if err = db.QueryRow(`SELECT count(*) FROM board_poll_snapshots`).Scan(&snapshots); err != nil {

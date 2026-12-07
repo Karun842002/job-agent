@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"karun.tech/jobagent/internal/catalog"
 	"karun.tech/jobagent/internal/policy"
 	"karun.tech/jobagent/internal/tiers"
 )
@@ -193,6 +194,10 @@ func Handler(store Store, token string) http.Handler {
 		respond(w, map[string]int{"imported": count}, err, http.StatusCreated)
 	})
 	tiers.Register(mux, store.DB)
+	catalog.Register(mux, store.DB)
+	catalog.RegisterDetails(mux, store.DB)
+	catalog.RegisterDashboard(mux, store.DB)
+	catalog.RegisterDuplicates(mux, store.DB)
 	expected := sha256.Sum256([]byte(token))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if token == "" {

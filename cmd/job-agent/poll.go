@@ -12,12 +12,21 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"karun.tech/jobagent/internal/boardpoll"
+	"karun.tech/jobagent/internal/catalog"
 )
 
 func pollBoards(ctx context.Context) error {
 	dsn, mode := os.Getenv("DATABASE_URL"), os.Getenv("POLL_SOURCE")
 	if dsn == "" || (mode != "mock" && mode != "cached" && mode != "live") {
 		return errors.New("DATABASE_URL and POLL_SOURCE (mock, cached or live) are required")
+	}
+	grace := 24 * time.Hour
+	if configured := os.Getenv("CATALOG_CLOSURE_GRACE"); configured != "" {
+		var err error
+		grace, err = time.ParseDuration(configured)
+		if err != nil || grace <= 0 {
+			return errors.New("CATALOG_CLOSURE_GRACE must be a positive duration")
+		}
 	}
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
@@ -38,7 +47,7 @@ func pollBoards(ctx context.Context) error {
 		return err
 	}
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
-	return boardpoll.Dispatch(ctx, db, 4, 100, 2*time.Minute, func(ctx context.Context, lease boardpoll.Lease) error {
+	pollErr := boardpoll.Dispatch(ctx, db, 4, 100, 2*time.Minute, func(ctx context.Context, lease boardpoll.Lease) error {
 		runErr := boardpoll.ProcessBoard(ctx, db, lease, config)
 		var tier, step, outcome, retry string
 		logErr := db.QueryRowContext(ctx, `SELECT company_tier,step_mode,outcome,retry_class FROM board_poll_runs WHERE lease_token=$1`, lease.Token).Scan(&tier, &step, &outcome, &retry)
@@ -49,4 +58,6 @@ func pollBoards(ctx context.Context) error {
 		logger.Info("board poll", "provider", lease.Provider, "board_id", lease.BoardID, "tier", tier, "mode", step, "source_mode", mode, "trace_id", trace, "outcome", outcome, "retry_class", retry)
 		return runErr
 	})
+	ingestErr := catalog.IngestPending(ctx, db, grace, 100)
+	return errors.Join(pollErr, ingestErr)
 }
