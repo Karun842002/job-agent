@@ -56,6 +56,24 @@ func TestValidateRejectsPartialJobs(t *testing.T) {
 	}
 }
 
+func TestValidateRejectsIncompleteOrDuplicateListings(t *testing.T) {
+	cases := []struct{ provider, data string }{
+		{"greenhouse", `{"jobs":[{"id":1,"title":"Engineer"},{"id":1,"title":"Engineer"}]}`},
+		{"greenhouse", `{"jobs":[{"id":1,"title":"Engineer","content":42}]}`},
+		{"ashby", `{"jobs":[{"id":"a","title":"Engineer"}]}`},
+		{"ashby", `{"jobs":[{"id":"a","title":"Engineer","isListed":true},{"id":"a","title":"Engineer","isListed":true}]}`},
+		{"ashby", `{"jobs":[{"id":"a","title":"Engineer","isListed":true,"location":{}}]}`},
+	}
+	for _, tc := range cases {
+		if err := validate(tc.provider, "test", []byte(tc.data)); !errors.Is(err, ErrInvalidBoard) {
+			t.Errorf("%s %s: error=%v", tc.provider, tc.data, err)
+		}
+	}
+	if err := validate("ashby", "test", []byte(`{"jobs":[{"title":"Unlisted","isListed":false}]}`)); err != nil {
+		t.Fatalf("unlisted job: %v", err)
+	}
+}
+
 func TestMockRateLimitCarriesRetryTime(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "greenhouse-descriptions.json"), []byte(`{"jobs":[]}`), 0600); err != nil {

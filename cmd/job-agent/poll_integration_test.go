@@ -191,7 +191,7 @@ func TestPollBoardsCachedModes(t *testing.T) {
 		body      string
 		exception string
 	}{
-		{"rate_limit", 429, "", ""}, {"server_error", 500, "", ""}, {"partial", 200, `{"jobs":[{"title":"Missing identity"}]}`, ""}, {"blocked", 403, "", "provider_access_blocked"}, {"dynamic", 200, "<!DOCTYPE html><html></html>", "dynamic_board"},
+		{"rate_limit", 429, "", ""}, {"server_error", 500, "", ""}, {"partial", 200, `{"jobs":[{"title":"Missing identity"}]}`, ""}, {"duplicate", 200, `{"jobs":[{"id":1,"title":"Engineer"},{"id":1,"title":"Engineer"}]}`, ""}, {"blocked", 403, "", "provider_access_blocked"}, {"dynamic", 200, "<!DOCTYPE html><html></html>", "dynamic_board"},
 	} {
 		if _, err = db.Exec(`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key='poll_jobs'`); err != nil {
 			t.Fatal(err)

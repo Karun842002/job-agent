@@ -65,6 +65,7 @@ func validate(provider, key string, data []byte) error {
 	if err := json.Unmarshal(data, &response); err != nil || response.Jobs == nil {
 		return fmt.Errorf("%w: invalid or incomplete board response", ErrInvalidBoard)
 	}
+	seen := make(map[string]bool, len(response.Jobs))
 	for _, raw := range response.Jobs {
 		var job struct {
 			Title  string          `json:"title"`
@@ -74,21 +75,45 @@ func validate(provider, key string, data []byte) error {
 		if err := json.Unmarshal(raw, &job); err != nil || strings.TrimSpace(job.Title) == "" {
 			return fmt.Errorf("%w: invalid or incomplete job", ErrInvalidBoard)
 		}
+		var identity string
 		if provider == "greenhouse" {
-			var id int64
-			if err := json.Unmarshal(job.ID, &id); err != nil || id <= 0 {
+			var item struct {
+				ID       int64 `json:"id"`
+				Location struct {
+					Name string `json:"name"`
+				} `json:"location"`
+				URL     string `json:"absolute_url"`
+				Content string `json:"content"`
+			}
+			if err := json.Unmarshal(raw, &item); err != nil || item.ID <= 0 {
 				return fmt.Errorf("%w: invalid greenhouse job identity", ErrInvalidBoard)
 			}
+			identity = fmt.Sprint(item.ID)
 		}
 		if provider == "ashby" {
-			var id string
-			if len(job.ID) > 0 {
-				_ = json.Unmarshal(job.ID, &id)
+			var item struct {
+				ID          string `json:"id"`
+				Location    string `json:"location"`
+				URL         string `json:"jobUrl"`
+				Description string `json:"descriptionPlain"`
+				HTML        string `json:"descriptionHtml"`
+				Listed      *bool  `json:"isListed"`
 			}
-			if strings.TrimSpace(job.JobURL) == "" && strings.TrimSpace(id) == "" {
-				return fmt.Errorf("%w: ashby job missing identity", ErrInvalidBoard)
+			if err := json.Unmarshal(raw, &item); err != nil || item.Listed == nil {
+				return fmt.Errorf("%w: invalid ashby listing", ErrInvalidBoard)
+			}
+			if !*item.Listed {
+				continue
+			}
+			identity = strings.TrimSpace(item.ID)
+			if identity == "" {
+				identity = strings.TrimSpace(item.URL)
 			}
 		}
+		if identity == "" || seen[identity] {
+			return fmt.Errorf("%w: missing or duplicate job identity", ErrInvalidBoard)
+		}
+		seen[identity] = true
 	}
 	return nil
 }

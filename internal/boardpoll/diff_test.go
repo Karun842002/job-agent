@@ -24,4 +24,7 @@ func TestShadowDiffComparesListings(t *testing.T) {
 	if _, err = shadowDiff(1, "ashby", "mock", nil, []byte(`{"jobs":[{"jobUrl":"a"},{"jobUrl":"a"}]}`)); err == nil {
 		t.Fatal("duplicate identities accepted")
 	}
+	if _, err = shadowDiff(1, "ashby", "mock", nil, []byte(`{"jobs":[{"title":"Unlisted","isListed":false}]}`)); err != nil {
+		t.Fatalf("unlisted job: %v", err)
+	}
 }

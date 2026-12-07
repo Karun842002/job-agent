@@ -49,11 +49,15 @@ func observationHashes(provider string, data []byte) (map[string][32]byte, error
 	result := make(map[string][32]byte, len(response.Jobs))
 	for _, raw := range response.Jobs {
 		var item struct {
-			ID  json.RawMessage `json:"id"`
-			URL string          `json:"jobUrl"`
+			ID     json.RawMessage `json:"id"`
+			URL    string          `json:"jobUrl"`
+			Listed *bool           `json:"isListed"`
 		}
 		if err := json.Unmarshal(raw, &item); err != nil {
 			return nil, err
+		}
+		if provider == "ashby" && item.Listed != nil && !*item.Listed {
+			continue
 		}
 		key := string(item.ID)
 		if provider == "ashby" && (key == "" || key == "null" || key == `""`) {
