@@ -31,7 +31,7 @@ This file is the **index**, not another requirements specification. Each accepte
 
 | [ADR-0013](0013-public-description-fixtures.md) | Public job descriptions in reusable test fixtures | Accepted (owner instruction) | FR-25; P1-004; #19 | ADR-0011 (description exclusion) |
 
-Proposed for review: [ADR-0014](0014-board-poll-role-policy.md), board-level role policy for [Issue #55](https://github.com/Karun842002/job-agent/issues/55).
+| [ADR-0014](0014-board-poll-role-policy.md) | Board-level role policy and mixed modes | Accepted (owner approval) | P2-002, P2-011; #55 | — |
 
 ## Minimal operating rules
 
