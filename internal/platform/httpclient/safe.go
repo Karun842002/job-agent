@@ -148,28 +148,34 @@ func New(hosts []string, authorize func(context.Context, string) error) (*Client
 
 // Get fetches one bounded response, rechecking restrictions on redirects.
 func (c *Client) Get(ctx context.Context, rawURL string) (int, []byte, error) {
+	status, data, _, err := c.GetWithHeaders(ctx, rawURL)
+	return status, data, err
+}
+
+// GetWithHeaders also returns response headers needed for provider retry handling.
+func (c *Client) GetWithHeaders(ctx context.Context, rawURL string) (int, []byte, http.Header, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return 0, nil, errors.New("invalid URL")
+		return 0, nil, nil, errors.New("invalid URL")
 	}
 	request.Header.Set("User-Agent", "job-agent")
 	response, err := c.http.Do(request)
 	if err != nil {
 		var requestError *url.Error
 		if errors.As(err, &requestError) {
-			return 0, nil, fmt.Errorf("fetch failed: %w", requestError.Err)
+			return 0, nil, nil, fmt.Errorf("fetch failed: %w", requestError.Err)
 		}
-		return 0, nil, fmt.Errorf("fetch failed: %w", err)
+		return 0, nil, nil, fmt.Errorf("fetch failed: %w", err)
 	}
 	defer response.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(response.Body, maxResponseBytes+1))
 	if err != nil {
-		return 0, nil, fmt.Errorf("read response: %w", err)
+		return 0, nil, nil, fmt.Errorf("read response: %w", err)
 	}
 	if len(data) > maxResponseBytes {
-		return 0, nil, errors.New("response exceeds size limit")
+		return 0, nil, nil, errors.New("response exceeds size limit")
 	}
-	return response.StatusCode, data, nil
+	return response.StatusCode, data, response.Header.Clone(), nil
 }
 
 // Close releases idle connections.

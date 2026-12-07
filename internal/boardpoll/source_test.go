@@ -1,0 +1,107 @@
+package boardpoll
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"karun.tech/jobagent/internal/boardmock"
+)
+
+func TestLocalSources(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "greenhouse-descriptions.json"), []byte(`{"jobs":[{"title":"Example","location":"London","description":"Example"}]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(boardmock.Handler(dir))
+	defer server.Close()
+	got, err := (Mock{BaseURL: server.URL}).Fetch(context.Background(), "greenhouse", "greenhouse")
+	if err != nil || got.Mode != "mock" {
+		t.Fatalf("mock: %#v %v", got, err)
+	}
+	if _, err = (Mock{BaseURL: "https://example.com"}).Fetch(context.Background(), "greenhouse", "example"); err == nil {
+		t.Fatal("external mock accepted")
+	}
+	if err = os.Mkdir(filepath.Join(dir, "greenhouse"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "greenhouse", "example.json"), []byte(`{"jobs":[]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	got, err = (Cached{Dir: dir}).Fetch(context.Background(), "greenhouse", "example")
+	if err != nil || got.Mode != "cached" {
+		t.Fatalf("cached: %#v %v", got, err)
+	}
+	for _, key := range []string{"../example", "missing"} {
+		if _, err = (Cached{Dir: dir}).Fetch(context.Background(), "greenhouse", key); err == nil {
+			t.Fatalf("accepted %q", key)
+		}
+	}
+}
+
+func TestValidateRejectsPartialJobs(t *testing.T) {
+	for _, input := range []string{`{}`, `{"jobs":null}`, `{"jobs":[null]}`, `{"jobs":[{"title":"Engineer"}]}`} {
+		if err := validate("greenhouse", "example", []byte(input)); err == nil {
+			t.Errorf("accepted %s", input)
+		}
+	}
+	if err := validate("greenhouse", "example", []byte(`{"jobs":[]}`)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestMockRateLimitCarriesRetryTime(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "greenhouse-descriptions.json"), []byte(`{"jobs":[]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	server := httptest.NewServer(boardmock.Handler(dir))
+	defer server.Close()
+	before := time.Now()
+	_, err := (Mock{BaseURL: server.URL + "?fixture_status=429"}).Fetch(context.Background(), "greenhouse", "greenhouse")
+	var providerError *ProviderError
+	if !errors.As(err, &providerError) || providerError.Status != 429 || providerError.RetryAfter.Before(before.Add(59*time.Second)) {
+		t.Fatalf("rate limit: %v", err)
+	}
+}
+
+func TestMockDoesNotFollowRedirects(t *testing.T) {
+	var reached atomic.Bool
+	external := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { reached.Store(true); w.WriteHeader(http.StatusOK) }))
+	defer external.Close()
+	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, external.URL, http.StatusFound) }))
+	defer mock.Close()
+	_, err := (Mock{BaseURL: mock.URL}).Fetch(context.Background(), "greenhouse", "greenhouse")
+	if err == nil || reached.Load() {
+		t.Fatalf("redirect followed or accepted: error=%v reached=%t", err, reached.Load())
+	}
+}
+
+func TestMockIgnoresProxyEnvironment(t *testing.T) {
+	var reached atomic.Bool
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reached.Store(true)
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer proxy.Close()
+	t.Setenv("HTTP_PROXY", proxy.URL)
+	t.Setenv("NO_PROXY", "")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "greenhouse-descriptions.json"), []byte(`{"jobs":[]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	mock := httptest.NewServer(boardmock.Handler(dir))
+	defer mock.Close()
+	if _, err := (Mock{BaseURL: mock.URL}).Fetch(context.Background(), "greenhouse", "greenhouse"); err != nil {
+		t.Fatal(err)
+	}
+	if reached.Load() {
+		t.Fatal("mock request reached proxy")
+	}
+}
