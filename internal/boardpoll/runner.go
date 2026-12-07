@@ -23,9 +23,14 @@ type RetryPolicy struct {
 // LIVE policy. authorize must recheck policy at the commit boundary. The
 // Retry settings are explicitly supplied by the caller.
 func RunLive(ctx context.Context, db *sql.DB, lease Lease, source Source, traceID, companyTier string, interval time.Duration, retry RetryPolicy, authorizeRead func(context.Context) error, authorize func(context.Context, *sql.Tx) error) error {
-	if db == nil || lease.BoardID <= 0 || lease.Token == "" || !validKey(lease.BoardKey) || (lease.Provider != "greenhouse" && lease.Provider != "ashby") || source == nil || authorizeRead == nil || authorize == nil || interval <= 0 || retry.Base <= 0 || retry.Maximum < retry.Base || retry.MaxFailures <= 0 || (retry.SourceMode != "mock" && retry.SourceMode != "cached" && retry.SourceMode != "live") || traceID == "" || companyTier == "" {
+	if db == nil || lease.BoardID <= 0 || lease.Token == "" || lease.ExpiresAt.IsZero() || !validKey(lease.BoardKey) || (lease.Provider != "greenhouse" && lease.Provider != "ashby") || source == nil || authorizeRead == nil || authorize == nil || interval <= 0 || retry.Base <= 0 || retry.Maximum < retry.Base || retry.MaxFailures <= 0 || (retry.SourceMode != "mock" && retry.SourceMode != "cached" && retry.SourceMode != "live") || traceID == "" || companyTier == "" {
 		return errors.New("database, lease, source, authorization, trace, tier and interval are required")
 	}
+	if !lease.ExpiresAt.After(time.Now()) {
+		return ErrLeaseLost
+	}
+	ctx, cancel := context.WithDeadline(ctx, lease.ExpiresAt)
+	defer cancel()
 	if err := authorizeRead(ctx); err != nil {
 		return err
 	}
