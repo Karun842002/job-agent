@@ -64,7 +64,7 @@ func RetryDeadLetter(ctx context.Context, db *sql.DB, boardID int64) error {
 		return sql.ErrNoRows
 	}
 	reference := fmt.Sprintf("board:%d", boardID)
-	if _, err = audit.Append(ctx, tx, audit.Event{Name: "board_poll_requeued", Actor: "operator", Cause: "manual_review", EvidenceRef: &reference}); err != nil {
+	if _, err = audit.Append(ctx, tx, audit.Event{Name: "board_poll_requeued", Actor: "operator", Cause: "manual_review", StepRunID: &reference}); err != nil {
 		return err
 	}
 	return tx.Commit()
