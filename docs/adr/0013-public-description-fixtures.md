@@ -21,5 +21,5 @@ Fixtures are historical public examples and may become stale. Review captured co
 
 - **Approved by:** Project owner, project conversation, 2026-12-06: “Use actual descriptions”. This directly selects the proposed additional bounded read and redacted fixture approach.
 - **Issue backlink and affected criteria:** [#19](https://github.com/Karun842002/job-agent/issues/19), AC1–2.
-- **Implementation PR:** Pending.
+- **Implementation PR:** [#52](https://github.com/Karun842002/job-agent/pull/52).
 - **Remaining uncertainty:** Do not assume permission to fetch other boards or expose candidate information.

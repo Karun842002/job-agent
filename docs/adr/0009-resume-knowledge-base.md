@@ -47,7 +47,7 @@ Relevance depends on an accessible, appropriately structured source of verified 
 - **Date & evidence:** 2026-11-24, project conversation: “Acceept both ADRs”
 - **Issue backlink:** Issue #19 decisions section
 - **Affected Issue AC revisions and reapproval:** Owner accepted the decision and issue reconciliation on 2026-11-24; issue #19 AC1–2 and its ADR backlink record the result.
-- **Linked implementation PR:** Pending
+- **Linked implementation PR:** [#52](https://github.com/Karun842002/job-agent/pull/52)
 - **Supersession note:** None
 
 ## Chronological addenda

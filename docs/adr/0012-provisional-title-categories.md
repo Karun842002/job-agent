@@ -26,4 +26,4 @@ Closely related titles may create separate prompts. Verify distinct titles remai
 - **Approved by:** Project owner, 2026-12-06; “Accept ADR and issue changes”.
 - **Issue backlink:** [#19](https://github.com/Karun842002/job-agent/issues/19), AC1–2.
 - **Issue reapproval:** Owner explicitly accepted the decision and corresponding issue changes on 2026-12-06.
-- **Implementation PR:** Pending.
+- **Implementation PR:** [#52](https://github.com/Karun842002/job-agent/pull/52).

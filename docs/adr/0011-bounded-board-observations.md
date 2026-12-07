@@ -27,5 +27,5 @@ Issue #19 AC1 includes a bounded, source-permitted initial board observation rea
 
 - **Approved by:** Project owner, project conversation, 2026-12-06 (quoted above).
 - **Issue backlink and affected ACs:** [#19](https://github.com/Karun842002/job-agent/issues/19), AC1–2; the owner explicitly approved this decision and its implementation direction.
-- **Implementation PR:** Pending.
+- **Implementation PR:** [#52](https://github.com/Karun842002/job-agent/pull/52).
 - **Remaining uncertainty:** No additional source permissions are implied. The snapshot records observed public board fields at capture time.
