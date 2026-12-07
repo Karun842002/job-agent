@@ -46,7 +46,7 @@ func TestLocalSources(t *testing.T) {
 }
 
 func TestValidateRejectsPartialJobs(t *testing.T) {
-	for _, input := range []string{`{}`, `{"jobs":null}`, `{"jobs":[null]}`, `{"jobs":[{"title":"Engineer"}]}`} {
+	for _, input := range []string{`{}`, `{"jobs":null}`, `{"jobs":[null]}`, `{"jobs":[{"title":"Engineer"}]}`, `{"jobs":[{"title":"Engineer","id":"bad"}]}`, `{"jobs":[{"title":"Engineer","id":0}]}`} {
 		if err := validate("greenhouse", "example", []byte(input)); err == nil {
 			t.Errorf("accepted %s", input)
 		}

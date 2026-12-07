@@ -65,11 +65,20 @@ func validate(provider, key string, data []byte) error {
 		if err := json.Unmarshal(raw, &job); err != nil || strings.TrimSpace(job.Title) == "" {
 			return errors.New("invalid or incomplete job")
 		}
-		if provider == "greenhouse" && (len(job.ID) == 0 || string(job.ID) == "null") {
-			return errors.New("greenhouse job missing identity")
+		if provider == "greenhouse" {
+			var id int64
+			if err := json.Unmarshal(job.ID, &id); err != nil || id <= 0 {
+				return errors.New("invalid greenhouse job identity")
+			}
 		}
-		if provider == "ashby" && strings.TrimSpace(job.JobURL) == "" && (len(job.ID) == 0 || string(job.ID) == "null") {
-			return errors.New("ashby job missing identity")
+		if provider == "ashby" {
+			var id string
+			if len(job.ID) > 0 {
+				_ = json.Unmarshal(job.ID, &id)
+			}
+			if strings.TrimSpace(job.JobURL) == "" && strings.TrimSpace(id) == "" {
+				return errors.New("ashby job missing identity")
+			}
 		}
 	}
 	return nil
