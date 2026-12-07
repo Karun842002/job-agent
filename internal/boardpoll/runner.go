@@ -11,8 +11,8 @@ import (
 // LIVE policy. authorize must recheck policy at the commit boundary. The
 // caller chooses retry handling when Fetch fails.
 func RunLive(ctx context.Context, db *sql.DB, lease Lease, source Source, traceID, companyTier string, interval time.Duration, authorizeRead func(context.Context) error, authorize func(context.Context, *sql.Tx) error) error {
-	if source == nil || authorizeRead == nil || authorize == nil || interval <= 0 || traceID == "" || companyTier == "" {
-		return errors.New("source, authorization, trace, tier and interval are required")
+	if db == nil || lease.BoardID <= 0 || lease.Token == "" || !validKey(lease.BoardKey) || (lease.Provider != "greenhouse" && lease.Provider != "ashby") || source == nil || authorizeRead == nil || authorize == nil || interval <= 0 || traceID == "" || companyTier == "" {
+		return errors.New("database, lease, source, authorization, trace, tier and interval are required")
 	}
 	if err := authorizeRead(ctx); err != nil {
 		return err
