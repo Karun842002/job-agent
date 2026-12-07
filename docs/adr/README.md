@@ -21,7 +21,15 @@ This file is the **index**, not another requirements specification. Each accepte
 
 | [ADR-0008](0008-retention-defaults.md) | Retention defaults and the 24-hour gate | Accepted (owner instruction) | FR-19, FR-30; #27 | ADR-0003 |
 
+| [ADR-0009](0009-resume-knowledge-base.md) | Resume knowledge bases as relevance evidence | Accepted (owner instruction) | FR-25; P1-004; #19 | — |
+
 | [ADR-0010](0010-lift-retention-gates.md) | Lift retention-based operating gates | Accepted (owner instruction) | FR-19, FR-30; #27 | ADR-0007 (retention gates) |
+
+| [ADR-0011](0011-bounded-board-observations.md) | Bounded board observations and reusable test snapshots | Partially superseded by ADR-0013 | FR-25; P1-004; #19 | — |
+
+| [ADR-0012](0012-provisional-title-categories.md) | Exact titles as provisional role categories | Accepted (owner instruction) | FR-25; P1-004; #19 | — |
+
+| [ADR-0013](0013-public-description-fixtures.md) | Public job descriptions in reusable test fixtures | Accepted (owner instruction) | FR-25; P1-004; #19 | ADR-0011 (description exclusion) |
 
 ## Minimal operating rules
 

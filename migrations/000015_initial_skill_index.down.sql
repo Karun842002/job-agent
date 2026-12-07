@@ -1,0 +1,1 @@
+ALTER TABLE initial_board_observations DROP COLUMN skill_index_version;

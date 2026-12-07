@@ -1,0 +1,47 @@
+{
+  "provider": "ashby",
+  "source": "https://api.ashbyhq.com/posting-api/job-board/ashby",
+  "captured_utc": "2026-12-06T14:49:54Z",
+  "jobs": [
+    {
+      "title": "Engineering Manager - EU",
+      "location": "Remote - European Union"
+    },
+    {
+      "title": "Mid Market Account Executive - EMEA (French Speaking)",
+      "location": "France"
+    },
+    {
+      "title": "Senior Product Designer",
+      "location": "Remote - US"
+    },
+    {
+      "title": "Engineering Manager - UK",
+      "location": "United Kingdom"
+    },
+    {
+      "title": "Enterprise Account Executive - DACH",
+      "location": "Germany"
+    },
+    {
+      "title": "Recruiting Operations Consultant - EMEA",
+      "location": "Remote - European Union"
+    },
+    {
+      "title": "Engineering Manager - Canada",
+      "location": "Remote - Canada"
+    },
+    {
+      "title": "Engineering Manager - Americas",
+      "location": "Remote - US"
+    },
+    {
+      "title": "Staff Design Engineer - Americas",
+      "location": "Remote - US"
+    },
+    {
+      "title": "Staff Design Engineer - Canada",
+      "location": "Remote - Canada"
+    }
+  ]
+}

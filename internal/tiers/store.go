@@ -137,6 +137,10 @@ func (s Store) CreateRoleFamily(ctx context.Context, family RoleFamily) (RoleFam
 		return RoleFamily{}, err
 	}
 	defer tx.Rollback()
+	// Serialize family edits with provisional-title creation and policy changes.
+	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(1948737201)"); err != nil {
+		return RoleFamily{}, err
+	}
 	if err := tx.QueryRowContext(ctx, "INSERT INTO role_families(name,criteria) VALUES($1,$2) RETURNING id,role_tier_id", family.Name, family.Criteria).Scan(&family.ID, &family.TierID); err != nil {
 		return RoleFamily{}, err
 	}

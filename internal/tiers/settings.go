@@ -181,6 +181,9 @@ func (s Store) UpdateRoleFamily(ctx context.Context, family RoleFamily) error {
 		return err
 	}
 	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(1948737201)"); err != nil {
+		return err
+	}
 	result, err := tx.ExecContext(ctx, "UPDATE role_families SET name=$2,criteria=$3 WHERE id=$1", family.ID, family.Name, family.Criteria)
 	if err != nil {
 		return err
