@@ -143,3 +143,32 @@ func TestWrapperRecordsFailureToStart(t *testing.T) {
 		t.Fatalf("outcome=%s class=%s error=%v", outcome, class, err)
 	}
 }
+
+func TestWrapperRecordsCancellation(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("TEST_DATABASE_URL required")
+	}
+	db, err := sql.Open("pgx", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var token [16]byte
+	if _, err = rand.Read(token[:]); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	run := Run{ID: hex.EncodeToString(token[:]), Job: "poll-boards", Host: "test", TraceID: "test", DueAt: now, StartedAt: now}
+	defer db.Exec(`DELETE FROM cron_runs WHERE run_id=$1`, run.ID)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	code, err := Execute(ctx, db, run, filepath.Join(t.TempDir(), "cron.jsonl"), "/bin/sleep", []string{"5"})
+	if err != nil || code == 0 {
+		t.Fatalf("code=%d error=%v", code, err)
+	}
+	var outcome string
+	if err = db.QueryRow(`SELECT outcome FROM cron_runs WHERE run_id=$1`, run.ID).Scan(&outcome); err != nil || outcome != "FAILED" {
+		t.Fatalf("outcome=%s error=%v", outcome, err)
+	}
+}
