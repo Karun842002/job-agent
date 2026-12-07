@@ -80,7 +80,7 @@ func TestIngestReplayAndClosure(t *testing.T) {
 	if _, err = db.Exec(`UPDATE policy_versions SET global_enabled=true WHERE version=1`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = db.Exec(`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key='normalise_jobs'`); err != nil {
+	if _, err = db.Exec(`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key IN ('poll_jobs','normalise_jobs')`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = db.Exec(`INSERT INTO source_policies(source,poll_allowed) VALUES('boards-api.greenhouse.io',true),('board:greenhouse:test',true)`); err != nil {
@@ -99,6 +99,14 @@ func TestIngestReplayAndClosure(t *testing.T) {
 	if err != nil || allowed {
 		policyTx.Rollback()
 		t.Fatalf("unknown allowed=%t error=%v", allowed, err)
+	}
+	if _, err = policyTx.Exec(`INSERT INTO tier_step_modes(policy_version,axis,tier_id,step_key,mode) VALUES(1,'role','R','poll_jobs','OFF')`); err != nil {
+		t.Fatal(err)
+	}
+	allowed, err = JobPolicy(board)(context.Background(), policyTx, Job{Title: "Engineer"})
+	if err != nil || allowed {
+		policyTx.Rollback()
+		t.Fatalf("poll-off role allowed=%t error=%v", allowed, err)
 	}
 	policyTx.Rollback()
 	base := time.Now().UTC().Add(-24 * time.Hour).Truncate(time.Second)
