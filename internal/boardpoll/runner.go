@@ -66,7 +66,7 @@ func recordFetchFailure(ctx context.Context, db *sql.DB, lease Lease, started ti
 		return errors.Join(err, delayErr)
 	}
 	failure := Failure{Lease: lease, StartedAt: started, FinishedAt: finished, NextDue: finished.Add(delay), SourceMode: retry.SourceMode, StepMode: stepMode, Outcome: "failed", RetryClass: retryClass, TraceID: traceID, CompanyTier: companyTier, DeadLetter: stepMode == "LIVE" && (lease.ConsecutiveFailures+1 >= retry.MaxFailures || retryClass == "permanent" || retryClass == "access_denied")}
-	if stepMode == "LIVE" && provider != nil && (provider.Status == 401 || provider.Status == 403) {
+	if stepMode == "LIVE" && (errors.Is(err, ErrDynamicBoard) || provider != nil && (provider.Status == 401 || provider.Status == 403)) {
 		host, path := "boards-api.greenhouse.io", "/v1/boards/"+lease.BoardKey+"/jobs"
 		if lease.Provider == "ashby" {
 			host, path = "api.ashbyhq.com", "/posting-api/job-board/"+lease.BoardKey
@@ -74,6 +74,9 @@ func recordFetchFailure(ctx context.Context, db *sql.DB, lease Lease, started ti
 		failure.ExceptionURL = (&url.URL{Scheme: "https", Host: host, Path: path}).String()
 		failure.ExceptionSource = host
 		failure.ExceptionReason = "provider_access_blocked"
+		if errors.Is(err, ErrDynamicBoard) {
+			failure.ExceptionReason = "dynamic_board"
+		}
 	}
 	if recordErr := RecordFailure(ctx, db, failure); recordErr != nil {
 		return errors.Join(err, recordErr)

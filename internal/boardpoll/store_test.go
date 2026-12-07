@@ -325,6 +325,10 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 		}
 	}
 
+	deadLetters, err := ListDeadLetters(ctx, db, boardID-1)
+	if err != nil || len(deadLetters) == 0 || deadLetters[0].BoardID != boardID || deadLetters[0].LastRetryClass != "access_denied" {
+		t.Fatalf("dead letter review=%+v error=%v", deadLetters, err)
+	}
 	var blocked int
 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM poll_browser_exceptions WHERE board_id=$1 AND reason='provider_access_blocked'`, boardID).Scan(&blocked); err != nil || blocked != 1 {
 		t.Fatalf("blocked exceptions=%d error=%v", blocked, err)

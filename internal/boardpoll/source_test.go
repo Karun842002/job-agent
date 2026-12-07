@@ -119,3 +119,9 @@ func TestMockCancelledContextDoesNotReachProvider(t *testing.T) {
 		t.Fatalf("calls=%d", calls.Load())
 	}
 }
+
+func TestHTMLBoardRequiresSeparateTriage(t *testing.T) {
+	if err := validate("greenhouse", "example", []byte("<!DOCTYPE html><html><body>Dynamic</body></html>")); !errors.Is(err, ErrDynamicBoard) {
+		t.Fatalf("error=%v", err)
+	}
+}

@@ -46,9 +46,15 @@ func validKey(key string) bool {
 	return true
 }
 
+// ErrDynamicBoard indicates that a provider returned an HTML page in place of a feed.
+var ErrDynamicBoard = errors.New("provider returned HTML instead of a board feed")
+
 func validate(provider, key string, data []byte) error {
 	if (provider != "greenhouse" && provider != "ashby") || !validKey(key) {
 		return errors.New("invalid board identity")
+	}
+	if trimmed := strings.TrimSpace(string(data)); strings.HasPrefix(strings.ToLower(trimmed), "<!doctype html") || strings.HasPrefix(strings.ToLower(trimmed), "<html") {
+		return ErrDynamicBoard
 	}
 	var response struct {
 		Jobs []json.RawMessage `json:"jobs"`

@@ -187,9 +187,9 @@ func TestPollBoardsCachedModes(t *testing.T) {
 		name      string
 		status    int
 		body      string
-		exception bool
+		exception string
 	}{
-		{"rate_limit", 429, "", false}, {"server_error", 500, "", false}, {"partial", 200, `{"jobs":[{"title":"Missing identity"}]}`, false}, {"blocked", 403, "", true},
+		{"rate_limit", 429, "", ""}, {"server_error", 500, "", ""}, {"partial", 200, `{"jobs":[{"title":"Missing identity"}]}`, ""}, {"blocked", 403, "", "provider_access_blocked"}, {"dynamic", 200, "<!DOCTYPE html><html></html>", "dynamic_board"},
 	} {
 		if _, err = db.Exec(`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key='poll_jobs'`); err != nil {
 			t.Fatal(err)
@@ -220,8 +220,8 @@ func TestPollBoardsCachedModes(t *testing.T) {
 				t.Fatalf("rate limit retry=%f error=%v", due, err)
 			}
 		}
-		if failureCase.exception {
-			if err = db.QueryRow(`SELECT count(*) FROM poll_browser_exceptions WHERE reason='provider_access_blocked'`).Scan(&count); err != nil || count != 1 {
+		if failureCase.exception != "" {
+			if err = db.QueryRow(`SELECT count(*) FROM poll_browser_exceptions WHERE reason=$1`, failureCase.exception).Scan(&count); err != nil || count != 1 {
 				t.Fatalf("exception count=%d error=%v", count, err)
 			}
 		}
@@ -239,6 +239,48 @@ func TestPollBoardsCachedModes(t *testing.T) {
 	var live bool
 	if err = db.QueryRow(`SELECT is_live_observation FROM board_poll_snapshots`).Scan(&live); err != nil || live {
 		t.Fatalf("cached observation live=%t error=%v", live, err)
+	}
+
+	if _, err = db.Exec(`UPDATE ats_boards SET state='inactive' WHERE board_key='test'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(`INSERT INTO ats_boards(company_id,provider,board_key,state) SELECT id,'ashby','test','verified' FROM companies WHERE domain='test.invalid'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(`INSERT INTO source_policies(source,poll_allowed) VALUES('api.ashbyhq.com',true),('board:ashby:test',true)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(`UPDATE step_defaults SET mode='LIVE' WHERE policy_version=1 AND step_key='poll_jobs'`); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Mkdir(filepath.Join(cache, "ashby"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(cache, "ashby", "test.json"), []byte(`{"jobs":[{"id":"job1","title":"Engineer","isListed":true}]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("POLL_SOURCE", "cached")
+	if code := run([]string{"poll-boards", "--once"}); code != 0 {
+		t.Fatalf("ashby cached poll returned %d", code)
+	}
+	var ashbyCount int
+	if err = db.QueryRow(`SELECT count(*) FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id JOIN ats_boards b ON b.id=r.board_id WHERE b.provider='ashby' AND NOT s.is_live_observation`).Scan(&ashbyCount); err != nil || ashbyCount != 1 {
+		t.Fatalf("ashby snapshots=%d error=%v", ashbyCount, err)
+	}
+
+	if _, err = db.Exec(`UPDATE step_defaults SET mode='OFF' WHERE policy_version=1 AND step_key='poll_jobs'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec(`UPDATE board_poll_schedule SET next_due_at=now()`); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("POLL_SOURCE", "live")
+	if code := run([]string{"poll-boards", "--once"}); code != 0 {
+		t.Fatalf("live source OFF returned %d", code)
+	}
+	var lastMode, lastOutcome string
+	if err = db.QueryRow(`SELECT step_mode,outcome FROM board_poll_runs ORDER BY id DESC LIMIT 1`).Scan(&lastMode, &lastOutcome); err != nil || lastMode != "OFF" || lastOutcome != "skipped" {
+		t.Fatalf("live OFF mode=%s outcome=%s error=%v", lastMode, lastOutcome, err)
 	}
 
 }

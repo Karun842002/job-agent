@@ -55,3 +55,7 @@ The current defaults are four workers, at most 100 boards per tick, a two-minute
 lease, one second between live provider requests, and a 30-minute poll interval
 when the company tier has no `poll_interval` setting. Provider and tier
 configuration should be reviewed before scheduling live polling.
+
+Review dead-lettered boards with `go run ./cmd/admin boards failures`.
+The command returns up to 100 records ordered by board ID. Pass `--after ID`
+to retrieve the next page. Review the source and tier policy before retrying.
