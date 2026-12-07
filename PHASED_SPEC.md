@@ -445,17 +445,17 @@ Each phase is independently deployable and must meet its exit criteria before th
 
 **Deliverables**
 - [x] **[P0-001]** Repository structure from §2.2, Go module, reproducible dependency locks and `Makefile`/task runner.
-- [ ] **[P0-002]** API and worker binaries with graceful shutdown and `/healthz`/`/readyz`.
-- [ ] **[P0-003]** Docker Compose for PostgreSQL (Temporal optional until Phase 3); versioned SQL migrations.
-- [ ] **[P0-004]** Cron runtime documentation and Linux/WSL crontab template; compile deterministic `discover-companies`, `poll-boards` and `discovery-monitor` Go CLIs.
-- [ ] **[P0-009]** Structured JSON logs, W3C trace propagation, high-cardinality-safe metrics and immutable audit-event contract (§12).
-- [ ] **[P0-010]** OpenTelemetry Collector / local observability stack; configure trace export to operations backend and redacted GenAI OTLP/HTTP export. Remote export may be configured under the existing redaction and authorization controls (ADR-0010); synthetic local mock validation remains available.
-- [ ] **[P0-011]** Tier tables and `StepMode` evaluator (`LIVE`/`AUDIT`/`OFF`), policy-version snapshots, global emergency stop and permission precedence.
-- [ ] **[P0-012]** `BrowserTaskRunner` Go interface and stub harness adapter; durable broker/task schema and mock browser transport.
-- [ ] **[P0-013]** Audit preview data model and invariant tests forbidding remote writes and production-domain mutations in `AUDIT`.
-- [ ] **[P0-014]** Source-policy registry schema (`discovery_allowed`, `poll_allowed`, `api_submit_allowed`, `browser_submit_allowed`, evidence/last-reviewed date).
-- [ ] **[P0-015]** Data-classification document, threat model, privacy and retention defaults.
-- [ ] **[P0-016]** CI baseline: format, vet, unit tests, race tests, vulnerability scan, migration validation.
+- [x] **[P0-002]** API and worker binaries with graceful shutdown and `/healthz`/`/readyz`.
+- [x] **[P0-003]** Docker Compose for PostgreSQL (Temporal optional until Phase 3); versioned SQL migrations.
+- [x] **[P0-004]** Cron runtime documentation and Linux/WSL crontab template; compile deterministic `discover-companies`, `poll-boards` and `discovery-monitor` Go CLIs.
+- [x] **[P0-009]** Structured JSON logs, W3C trace propagation, high-cardinality-safe metrics and immutable audit-event contract (§12).
+- [x] **[P0-010]** OpenTelemetry Collector / local observability stack; configure trace export to operations backend and redacted GenAI OTLP/HTTP export. Remote export may be configured under the existing redaction and authorization controls (ADR-0010); synthetic local mock validation remains available.
+- [x] **[P0-011]** Tier tables and `StepMode` evaluator (`LIVE`/`AUDIT`/`OFF`), policy-version snapshots, global emergency stop and permission precedence.
+- [x] **[P0-012]** `BrowserTaskRunner` Go interface and stub harness adapter; durable broker/task schema and mock browser transport.
+- [x] **[P0-013]** Audit preview data model and invariant tests forbidding remote writes and production-domain mutations in `AUDIT`.
+- [x] **[P0-014]** Source-policy registry schema (`discovery_allowed`, `poll_allowed`, `api_submit_allowed`, `browser_submit_allowed`, evidence/last-reviewed date).
+- [x] **[P0-015]** Data-classification document, threat model, privacy and retention defaults.
+- [x] **[P0-016]** CI baseline: format, vet, unit tests, race tests, vulnerability scan, migration validation.
 
 **Exit criteria**
 1. `go test ./...`, `go test -race ./...` and `go vet ./...` pass.
@@ -471,15 +471,15 @@ Each phase is independently deployable and must meet its exit criteria before th
 **Objective:** Maintain a company → zero-to-many ATS boards mapping, beginning with Greenhouse and Ashby.
 
 **Deliverables**
-- [ ] **[P1-001]** CRUD for companies/seeds and boards; import from CSV/YAML.
-- [ ] **[P1-002]** Safe, deterministic careers-site HTML inspector for ATS URLs; on JS-only or blocked sites enqueue a **separate** browser exception for human/agent triage, never invoke the browser inside the cron process; manual board registration if blocked.
-- [ ] **[P1-003]** Editable, enabled/disabled company tiers and role tiers; explicit `UNASSIGNED` defaults; tier assignment and version history.
-- [ ] **[P1-004]** Deterministic rule-based relevance detector and deduplicated tier inbox for newly discovered companies/role categories. Qualification requires eligible geography, career evidence, reliable source, and a title or skills match (ADR-0006). Candidate information comes from the application database used to curate resumes for job postings (ADR-0009). A bounded initial read of permitted public boards supplies job observations; persist local provider snapshots including redacted actual descriptions for reusable offline tests (ADR-0011, ADR-0013). For unmatched roles, exact titles form provisional, unassigned categories; case and whitespace variants deduplicate (ADR-0012). Recurring polling remains in Phase 2. LLM-enhanced explanations, if enabled later, must be a separate queued downstream step.
-- [ ] **[P1-005]** Harness broker test for permitted `NAVIGATE`/`READ` with origin/action allowlisting and redacted evidence.
-- [ ] **[P1-006]** Greenhouse board validator; Ashby board validator; listed/unlisted distinction.
-- [ ] **[P1-007]** Board state, capabilities, provenance, last-verified timestamp, operator overrides.
-- [ ] **[P1-008]** Admin commands: `companies import`, `boards discover`, `boards validate`, `boards list`.
-- [ ] **[P1-009]** Fixtures: company with no board, multiple boards, migrated ATS, inaccessible board.
+- [x] **[P1-001]** CRUD for companies/seeds and boards; import from CSV/YAML.
+- [x] **[P1-002]** Safe, deterministic careers-site HTML inspector for ATS URLs; on JS-only or blocked sites enqueue a **separate** browser exception for human/agent triage, never invoke the browser inside the cron process; manual board registration if blocked.
+- [x] **[P1-003]** Editable, enabled/disabled company tiers and role tiers; explicit `UNASSIGNED` defaults; tier assignment and version history.
+- [x] **[P1-004]** Deterministic rule-based relevance detector and deduplicated tier inbox for newly discovered companies/role categories. Qualification requires eligible geography, career evidence, reliable source, and a title or skills match (ADR-0006). Candidate information comes from the application database used to curate resumes for job postings (ADR-0009). A bounded initial read of permitted public boards supplies job observations; persist local provider snapshots including redacted actual descriptions for reusable offline tests (ADR-0011, ADR-0013). For unmatched roles, exact titles form provisional, unassigned categories; case and whitespace variants deduplicate (ADR-0012). Recurring polling remains in Phase 2. LLM-enhanced explanations, if enabled later, must be a separate queued downstream step.
+- [x] **[P1-005]** Harness broker test for permitted `NAVIGATE`/`READ` with origin/action allowlisting and redacted evidence.
+- [x] **[P1-006]** Greenhouse board validator; Ashby board validator; listed/unlisted distinction.
+- [x] **[P1-007]** Board state, capabilities, provenance, last-verified timestamp, operator overrides.
+- [x] **[P1-008]** Admin commands: `companies import`, `boards discover`, `boards validate`, `boards list`.
+- [x] **[P1-009]** Fixtures: company with no board, multiple boards, migrated ATS, inaccessible board.
 
 **Exit criteria**
 1. Can register and validate at least one genuinely public board on each initial ATS.
