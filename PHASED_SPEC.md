@@ -497,6 +497,7 @@ Each phase is independently deployable and must meet its exit criteria before th
 
 **Deliverables**
 - [ ] **[P2-001]** Greenhouse/Ashby adapters implementing `BoardSource`; response size and timeout limits.
+- [ ] **[P2-013]** Provide a local JSON-backed Greenhouse/Ashby mock and configure mock, cached or live board data without code changes. Offline modes do not call live providers or silently fall back. Record source mode and provenance; cached and mocked observations do not count as fresh live evidence for closure or freshness.
 - [ ] **[P2-002]** OS crontab invokes `poll-boards --once` every configured tick; command leases due boards from PostgreSQL; bounded worker concurrency and rate budgets. **No Temporal or LLM in discovery.**
 - [ ] **[P2-003]** Append-only cron invocation history and per-board polling runs; backoff/jitter, 429 `Retry-After`, dead-letter review.
 - [ ] **[P2-004]** Independent `discovery-monitor --once` cron job verifies expected invocation gaps, last success, stale due boards, abnormal zero-job output, schema/rate-limit spikes, coverage regressions, missed-run counts and consecutive errors. Alert with deduplication and cooldown; no model tokens.

@@ -11,9 +11,11 @@ import (
 
 // BoardDecision pins the policy used for a board read.
 type BoardDecision struct {
-	SnapshotID  int64
-	Mode        policy.Mode
-	CompanyTier string
+	SnapshotID   int64
+	Mode         policy.Mode
+	CompanyTier  string
+	PollInterval string
+	Reason       string
 }
 
 // ResolveBoardPolicyTx locks the policy while resolving eligible assigned roles.
@@ -25,15 +27,15 @@ func ResolveBoardPolicyTx(ctx context.Context, tx *sql.Tx, lease Lease) (BoardDe
 		return BoardDecision{}, err
 	}
 	var companyID, version, companyVersion int64
-	var provider, key, tier, defaultMode, companyMode string
+	var provider, key, tier, defaultMode, companyMode, pollInterval string
 	var global, companyEnabled bool
-	err := tx.QueryRowContext(ctx, `SELECT b.company_id,b.provider,b.board_key,c.company_tier_id,ct.version,ct.enabled,p.version,p.global_enabled,COALESCE(d.mode,'OFF'),COALESCE(cm.mode,d.mode,'OFF')
+	err := tx.QueryRowContext(ctx, `SELECT b.company_id,b.provider,b.board_key,c.company_tier_id,ct.version,ct.enabled,p.version,p.global_enabled,COALESCE(d.mode,'OFF'),COALESCE(cm.mode,d.mode,'OFF'), COALESCE(ct.settings->>'poll_interval','')
  FROM ats_boards b JOIN companies c ON c.id=b.company_id
  JOIN policy_tiers ct ON ct.axis='company' AND ct.id=c.company_tier_id
  JOIN policy_versions p ON p.version=(SELECT max(version) FROM policy_versions)
  LEFT JOIN step_defaults d ON d.policy_version=p.version AND d.step_key='poll_jobs'
  LEFT JOIN tier_step_modes cm ON cm.policy_version=p.version AND cm.axis='company' AND cm.tier_id=ct.id AND cm.step_key='poll_jobs'
- WHERE b.id=$1 FOR SHARE OF b,c,ct,p`, lease.BoardID).Scan(&companyID, &provider, &key, &tier, &companyVersion, &companyEnabled, &version, &global, &defaultMode, &companyMode)
+ WHERE b.id=$1 FOR SHARE OF b,c,ct,p`, lease.BoardID).Scan(&companyID, &provider, &key, &tier, &companyVersion, &companyEnabled, &version, &global, &defaultMode, &companyMode, &pollInterval)
 	if err != nil {
 		return BoardDecision{}, err
 	}
@@ -48,6 +50,9 @@ func ResolveBoardPolicyTx(ctx context.Context, tx *sql.Tx, lease Lease) (BoardDe
 	}
 	for _, source := range []string{host, "board:" + provider + ":" + key} {
 		if err := policy.CheckSourceTx(ctx, tx, source, policy.Poll); err != nil {
+			if errors.Is(err, policy.ErrCapabilityDenied) || errors.Is(err, policy.ErrSourceUnregistered) {
+				return BoardDecision{Mode: policy.Off, CompanyTier: tier, PollInterval: pollInterval, Reason: "source_denied"}, nil
+			}
 			return BoardDecision{}, err
 		}
 	}
@@ -86,11 +91,11 @@ func ResolveBoardPolicyTx(ctx context.Context, tx *sql.Tx, lease Lease) (BoardDe
 		return BoardDecision{}, err
 	}
 	if selected == nil {
-		return BoardDecision{Mode: policy.Off, CompanyTier: tier}, nil
+		return BoardDecision{Mode: policy.Off, CompanyTier: tier, PollInterval: pollInterval, Reason: "tier_or_mode_off"}, nil
 	}
 	id, decision, err := policy.RecordStep(ctx, tx, *selected)
 	if err != nil {
 		return BoardDecision{}, fmt.Errorf("record board policy: %w", err)
 	}
-	return BoardDecision{SnapshotID: id, Mode: decision.Mode, CompanyTier: tier}, nil
+	return BoardDecision{SnapshotID: id, Mode: decision.Mode, CompanyTier: tier, PollInterval: pollInterval}, nil
 }

@@ -305,7 +305,7 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 		status int
 		class  string
 		dead   bool
-	}{{500, "transient", false}, {404, "permanent", true}} {
+	}{{500, "transient", false}, {404, "permanent", true}, {403, "access_denied", true}} {
 		if _, err := db.ExecContext(ctx, `UPDATE board_poll_schedule SET next_due_at=now(),dead_lettered_at=NULL WHERE board_id=$1`, boardID); err != nil {
 			t.Fatal(err)
 		}
@@ -323,6 +323,11 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 		if err := db.QueryRowContext(ctx, `SELECT r.retry_class,s.dead_lettered_at IS NOT NULL FROM board_poll_runs r JOIN board_poll_schedule s ON s.board_id=r.board_id WHERE r.lease_token=$1`, lease.Token).Scan(&gotClass, &gotDead); err != nil || gotClass != test.class || gotDead != test.dead {
 			t.Fatalf("status=%d class=%s dead=%t error=%v", test.status, gotClass, gotDead, err)
 		}
+	}
+
+	var blocked int
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM poll_browser_exceptions WHERE board_id=$1 AND reason='provider_access_blocked'`, boardID).Scan(&blocked); err != nil || blocked != 1 {
+		t.Fatalf("blocked exceptions=%d error=%v", blocked, err)
 	}
 
 }

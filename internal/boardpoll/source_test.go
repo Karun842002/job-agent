@@ -105,3 +105,17 @@ func TestMockIgnoresProxyEnvironment(t *testing.T) {
 		t.Fatal("mock request reached proxy")
 	}
 }
+
+func TestMockCancelledContextDoesNotReachProvider(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(http.StatusOK) }))
+	defer server.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := (Mock{BaseURL: server.URL}).Fetch(ctx, "greenhouse", "example"); !errors.Is(err, context.Canceled) {
+		t.Fatalf("error=%v", err)
+	}
+	if calls.Load() != 0 {
+		t.Fatalf("calls=%d", calls.Load())
+	}
+}

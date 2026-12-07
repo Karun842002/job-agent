@@ -147,17 +147,20 @@ func Complete(ctx context.Context, db *sql.DB, c Completion, authorize func(cont
 
 // Failure describes a failed attempt and its next scheduled retry.
 type Failure struct {
-	Lease       Lease
-	StartedAt   time.Time
-	FinishedAt  time.Time
-	NextDue     time.Time
-	SourceMode  string
-	StepMode    string
-	Outcome     string
-	RetryClass  string
-	TraceID     string
-	CompanyTier string
-	DeadLetter  bool
+	Lease           Lease
+	StartedAt       time.Time
+	FinishedAt      time.Time
+	NextDue         time.Time
+	SourceMode      string
+	StepMode        string
+	Outcome         string
+	RetryClass      string
+	TraceID         string
+	CompanyTier     string
+	DeadLetter      bool
+	ExceptionURL    string
+	ExceptionSource string
+	ExceptionReason string
 }
 
 // RecordFailure atomically records a failure and clears its current lease.
@@ -184,11 +187,16 @@ func RecordFailure(ctx context.Context, db *sql.DB, failure Failure) error {
 	if err != nil {
 		return err
 	}
+	if failure.ExceptionURL != "" {
+		if err := QueueBrowserException(ctx, tx, failure.Lease.BoardID, failure.ExceptionURL, failure.ExceptionSource, failure.ExceptionReason); err != nil {
+			return err
+		}
+	}
 	_, err = tx.ExecContext(ctx, `INSERT INTO board_poll_runs(board_id,lease_token,started_at,finished_at,source_mode,step_mode,outcome,retry_class,trace_id,company_tier) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, failure.Lease.BoardID, failure.Lease.Token, failure.StartedAt, failure.FinishedAt, failure.SourceMode, failure.StepMode, failure.Outcome, failure.RetryClass, failure.TraceID, failure.CompanyTier)
 	if err != nil {
 		return fmt.Errorf("store poll failure: %w", err)
 	}
-	result, err := tx.ExecContext(ctx, `UPDATE board_poll_schedule SET lease_token=NULL,lease_expires_at=NULL,next_due_at=$2,consecutive_failures=consecutive_failures+1,dead_lettered_at=CASE WHEN $3 THEN now() ELSE NULL END WHERE board_id=$1 AND lease_token=$4 AND lease_expires_at > clock_timestamp()`, failure.Lease.BoardID, failure.NextDue, failure.DeadLetter, failure.Lease.Token)
+	result, err := tx.ExecContext(ctx, `UPDATE board_poll_schedule SET lease_token=NULL,lease_expires_at=NULL,next_due_at=$2,consecutive_failures=consecutive_failures+CASE WHEN $5='LIVE' THEN 1 ELSE 0 END,dead_lettered_at=CASE WHEN $5='AUDIT' THEN dead_lettered_at WHEN $3 THEN now() ELSE NULL END WHERE board_id=$1 AND lease_token=$4 AND lease_expires_at > clock_timestamp()`, failure.Lease.BoardID, failure.NextDue, failure.DeadLetter, failure.Lease.Token, failure.StepMode)
 	if err != nil {
 		return err
 	}

@@ -1,9 +1,9 @@
 # Cron entry points
 
 Build the command with `go build -o /path/to/job-agent ./cmd/job-agent`.
-Without a fixture, commands exit with an error because their production
-implementations are pending. Do not install the examples until discovery,
-polling and monitoring are complete and configured.
+The `poll-boards` command uses PostgreSQL and the configured source without a
+fixture. Production company discovery and monitoring are still pending. Do not
+install the examples until the corresponding commands are complete and configured.
 
 For offline verification, pass `--fixture /path/to/fixture.json` after
 `--once`. The JSON object accepts a `companies` array, an `as_of` RFC 3339
@@ -41,3 +41,17 @@ finish, allowing the independent monitor to detect a stuck invocation. A child
 failure is recorded and its exit status is returned. If the history store or log
 is unavailable, the wrapper reports an error. The logged scheduled time is the
 observed start time because cron does not supply its intended tick time.
+
+## Poller source selection
+
+Set `POLL_SOURCE` to `mock`, `cached`, or `live`. Mock requires
+`POLL_MOCK_URL` pointing to a loopback fixture server. Cached requires
+`POLL_CACHE_DIR` with provider response files at `<provider>/<board-key>.json`.
+Live uses the provider APIs and checks the stored provider and board source
+permissions. The command also requires `DATABASE_URL`. Each mode enforces the
+board tier policy. Mock and cached runs retain non-live provenance.
+
+The current defaults are four workers, at most 100 boards per tick, a two-minute
+lease, one second between live provider requests, and a 30-minute poll interval
+when the company tier has no `poll_interval` setting. Provider and tier
+configuration should be reviewed before scheduling live polling.

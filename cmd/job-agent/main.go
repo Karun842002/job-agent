@@ -2,11 +2,14 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"syscall"
 	"time"
 )
 
@@ -43,6 +46,15 @@ func run(args []string) int {
 	if err := flags.Parse(args[1:]); err != nil || !*once || flags.NArg() != 0 {
 		fmt.Fprintln(os.Stderr, "a single --once invocation is required")
 		return 2
+	}
+	if *fixturePath == "" && command == "poll-boards" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := pollBoards(ctx); err != nil {
+			fmt.Fprintf(os.Stderr, "poll-boards: %v\n", err)
+			return 1
+		}
+		return 0
 	}
 	if *fixturePath == "" {
 		fmt.Fprintf(os.Stderr, "%s: production implementation is not yet available\n", command)

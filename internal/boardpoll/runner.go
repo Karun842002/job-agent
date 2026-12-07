@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"errors"
 	"math/big"
+	"net/url"
 	"time"
 
 	"karun.tech/jobagent/internal/policy"
@@ -37,32 +38,45 @@ func RunLive(ctx context.Context, db *sql.DB, lease Lease, source Source, traceI
 	started := time.Now().UTC()
 	snapshot, err := source.Fetch(ctx, lease.Provider, lease.BoardKey)
 	if err != nil {
-		finished := time.Now().UTC()
-		var provider *ProviderError
-		retryClass := "transient"
-		var retryAt time.Time
-		if errors.As(err, &provider) {
-			retryClass = ClassifyProviderError(provider.Status)
-			retryAt = provider.RetryAfter
-		}
-		if errors.Is(err, policy.ErrCapabilityDenied) || errors.Is(err, policy.ErrSourceUnregistered) || errors.Is(err, policy.ErrGlobalStopped) || errors.Is(err, policy.ErrPolicyChanged) || errors.Is(err, policy.ErrIntakeDenied) {
-			retryClass = "access_denied"
-		}
-
-		value, randomErr := rand.Int(rand.Reader, big.NewInt(1000000))
-		if randomErr != nil {
-			return errors.Join(err, randomErr)
-		}
-		delay, delayErr := RetryDelay(finished, retryAt, lease.ConsecutiveFailures+1, retry.Base, retry.Maximum, float64(value.Int64())/999999)
-		if delayErr != nil {
-			return errors.Join(err, delayErr)
-		}
-		failure := Failure{Lease: lease, StartedAt: started, FinishedAt: finished, NextDue: finished.Add(delay), SourceMode: retry.SourceMode, StepMode: "LIVE", Outcome: "failed", RetryClass: retryClass, TraceID: traceID, CompanyTier: companyTier, DeadLetter: lease.ConsecutiveFailures+1 >= retry.MaxFailures || retryClass == "permanent" || retryClass == "access_denied"}
-		if recordErr := RecordFailure(ctx, db, failure); recordErr != nil {
-			return errors.Join(err, recordErr)
-		}
-		return err
+		return recordFetchFailure(ctx, db, lease, started, traceID, companyTier, retry, "LIVE", err)
 	}
 	finished := time.Now().UTC()
 	return Complete(ctx, db, Completion{Lease: lease, Snapshot: snapshot, StartedAt: started, FinishedAt: finished, NextDue: finished.Add(interval), TraceID: traceID, CompanyTier: companyTier}, authorize)
+}
+
+func recordFetchFailure(ctx context.Context, db *sql.DB, lease Lease, started time.Time, traceID, companyTier string, retry RetryPolicy, stepMode string, err error) error {
+	finished := time.Now().UTC()
+	var provider *ProviderError
+	retryClass := "transient"
+	var retryAt time.Time
+	if errors.As(err, &provider) {
+		retryClass = ClassifyProviderError(provider.Status)
+		retryAt = provider.RetryAfter
+	}
+	if errors.Is(err, policy.ErrCapabilityDenied) || errors.Is(err, policy.ErrSourceUnregistered) || errors.Is(err, policy.ErrGlobalStopped) || errors.Is(err, policy.ErrPolicyChanged) || errors.Is(err, policy.ErrIntakeDenied) {
+		retryClass = "access_denied"
+	}
+
+	value, randomErr := rand.Int(rand.Reader, big.NewInt(1000000))
+	if randomErr != nil {
+		return errors.Join(err, randomErr)
+	}
+	delay, delayErr := RetryDelay(finished, retryAt, lease.ConsecutiveFailures+1, retry.Base, retry.Maximum, float64(value.Int64())/999999)
+	if delayErr != nil {
+		return errors.Join(err, delayErr)
+	}
+	failure := Failure{Lease: lease, StartedAt: started, FinishedAt: finished, NextDue: finished.Add(delay), SourceMode: retry.SourceMode, StepMode: stepMode, Outcome: "failed", RetryClass: retryClass, TraceID: traceID, CompanyTier: companyTier, DeadLetter: stepMode == "LIVE" && (lease.ConsecutiveFailures+1 >= retry.MaxFailures || retryClass == "permanent" || retryClass == "access_denied")}
+	if stepMode == "LIVE" && provider != nil && (provider.Status == 401 || provider.Status == 403) {
+		host, path := "boards-api.greenhouse.io", "/v1/boards/"+lease.BoardKey+"/jobs"
+		if lease.Provider == "ashby" {
+			host, path = "api.ashbyhq.com", "/posting-api/job-board/"+lease.BoardKey
+		}
+		failure.ExceptionURL = (&url.URL{Scheme: "https", Host: host, Path: path}).String()
+		failure.ExceptionSource = host
+		failure.ExceptionReason = "provider_access_blocked"
+	}
+	if recordErr := RecordFailure(ctx, db, failure); recordErr != nil {
+		return errors.Join(err, recordErr)
+	}
+	return err
 }
