@@ -50,3 +50,18 @@ func RetryDelay(now, providerTime time.Time, failures int, base, maximum time.Du
 	}
 	return delay, nil
 }
+
+// ClassifyProviderError categorizes an HTTP provider response for scheduling.
+// Unknown network failures are handled separately by the caller.
+func ClassifyProviderError(status int) string {
+	switch {
+	case status == http.StatusTooManyRequests:
+		return "rate_limited"
+	case status == http.StatusRequestTimeout || status >= 500 && status <= 599:
+		return "transient"
+	case status == http.StatusForbidden || status == http.StatusUnauthorized:
+		return "access_denied"
+	default:
+		return "permanent"
+	}
+}

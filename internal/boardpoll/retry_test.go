@@ -37,3 +37,17 @@ func TestRetryDelay(t *testing.T) {
 		t.Fatal("accepted invalid jitter")
 	}
 }
+
+func TestClassifyProviderError(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		want   string
+	}{
+		{429, "rate_limited"}, {408, "transient"}, {500, "transient"}, {503, "transient"},
+		{403, "access_denied"}, {401, "access_denied"}, {404, "permanent"}, {400, "permanent"},
+	} {
+		if got := ClassifyProviderError(tc.status); got != tc.want {
+			t.Errorf("%d: got %q want %q", tc.status, got, tc.want)
+		}
+	}
+}
