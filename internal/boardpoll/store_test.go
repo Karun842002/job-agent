@@ -208,5 +208,18 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id WHERE r.board_id=$1`, boardID).Scan(&snapshots); err != nil || snapshots != 1 {
 		t.Fatalf("snapshot count=%d error=%v", snapshots, err)
 	}
+	if _, err := db.ExecContext(ctx, `UPDATE board_poll_schedule SET dead_lettered_at=NULL,next_due_at=now() WHERE board_id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+	pipelineLease, err := ClaimDue(ctx, db, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := RunLive(ctx, db, pipelineLease, source, "pipeline-trace", "T1", time.Hour, func(context.Context) error { return nil }, allow); err != nil {
+		t.Fatalf("offline pipeline: %v", err)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id WHERE r.board_id=$1`, boardID).Scan(&snapshots); err != nil || snapshots != 2 {
+		t.Fatalf("pipeline snapshots=%d error=%v", snapshots, err)
+	}
 
 }

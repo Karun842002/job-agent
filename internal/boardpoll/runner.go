@@ -1,0 +1,27 @@
+package boardpoll
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"time"
+)
+
+// RunLive processes a previously leased board after the caller resolved its
+// LIVE policy. authorize must recheck policy at the commit boundary. The
+// caller chooses retry handling when Fetch fails.
+func RunLive(ctx context.Context, db *sql.DB, lease Lease, source Source, traceID, companyTier string, interval time.Duration, authorizeRead func(context.Context) error, authorize func(context.Context, *sql.Tx) error) error {
+	if source == nil || authorizeRead == nil || authorize == nil || interval <= 0 || traceID == "" || companyTier == "" {
+		return errors.New("source, authorization, trace, tier and interval are required")
+	}
+	if err := authorizeRead(ctx); err != nil {
+		return err
+	}
+	started := time.Now().UTC()
+	snapshot, err := source.Fetch(ctx, lease.Provider, lease.BoardKey)
+	if err != nil {
+		return err
+	}
+	finished := time.Now().UTC()
+	return Complete(ctx, db, Completion{Lease: lease, Snapshot: snapshot, StartedAt: started, FinishedAt: finished, NextDue: finished.Add(interval), TraceID: traceID, CompanyTier: companyTier}, authorize)
+}
