@@ -47,6 +47,15 @@ func run(args []string) int {
 		fmt.Fprintln(os.Stderr, "a single --once invocation is required")
 		return 2
 	}
+	if *fixturePath == "" && command == "discovery-monitor" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := monitorDiscovery(ctx); err != nil {
+			fmt.Fprintf(os.Stderr, "discovery-monitor: %v\n", err)
+			return 1
+		}
+		return 0
+	}
 	if *fixturePath == "" && command == "poll-boards" {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()

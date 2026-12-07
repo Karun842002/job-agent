@@ -49,6 +49,9 @@ func validKey(key string) bool {
 // ErrDynamicBoard indicates that a provider returned an HTML page in place of a feed.
 var ErrDynamicBoard = errors.New("provider returned HTML instead of a board feed")
 
+// ErrInvalidBoard identifies a malformed or incomplete provider feed.
+var ErrInvalidBoard = errors.New("invalid board feed")
+
 func validate(provider, key string, data []byte) error {
 	if (provider != "greenhouse" && provider != "ashby") || !validKey(key) {
 		return errors.New("invalid board identity")
@@ -60,7 +63,7 @@ func validate(provider, key string, data []byte) error {
 		Jobs []json.RawMessage `json:"jobs"`
 	}
 	if err := json.Unmarshal(data, &response); err != nil || response.Jobs == nil {
-		return errors.New("invalid or incomplete board response")
+		return fmt.Errorf("%w: invalid or incomplete board response", ErrInvalidBoard)
 	}
 	for _, raw := range response.Jobs {
 		var job struct {
@@ -69,12 +72,12 @@ func validate(provider, key string, data []byte) error {
 			JobURL string          `json:"jobUrl"`
 		}
 		if err := json.Unmarshal(raw, &job); err != nil || strings.TrimSpace(job.Title) == "" {
-			return errors.New("invalid or incomplete job")
+			return fmt.Errorf("%w: invalid or incomplete job", ErrInvalidBoard)
 		}
 		if provider == "greenhouse" {
 			var id int64
 			if err := json.Unmarshal(job.ID, &id); err != nil || id <= 0 {
-				return errors.New("invalid greenhouse job identity")
+				return fmt.Errorf("%w: invalid greenhouse job identity", ErrInvalidBoard)
 			}
 		}
 		if provider == "ashby" {
@@ -83,7 +86,7 @@ func validate(provider, key string, data []byte) error {
 				_ = json.Unmarshal(job.ID, &id)
 			}
 			if strings.TrimSpace(job.JobURL) == "" && strings.TrimSpace(id) == "" {
-				return errors.New("ashby job missing identity")
+				return fmt.Errorf("%w: ashby job missing identity", ErrInvalidBoard)
 			}
 		}
 	}

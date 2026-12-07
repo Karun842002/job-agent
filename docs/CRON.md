@@ -2,7 +2,7 @@
 
 Build the command with `go build -o /path/to/job-agent ./cmd/job-agent`.
 The `poll-boards` command uses PostgreSQL and the configured source without a
-fixture. Production company discovery and monitoring are still pending. Do not
+fixture. Production company discovery is still pending. Do not
 install the examples until the corresponding commands are complete and configured.
 
 For offline verification, pass `--fixture /path/to/fixture.json` after
@@ -66,3 +66,22 @@ on later ticks. Set `CATALOG_CLOSURE_GRACE` to a positive Go duration to change
 the default 24-hour closure grace. Closure also requires at least two complete
 live snapshots in which the job is absent. This is a vacancy-state grace period,
 not a data-retention setting.
+
+## Discovery monitor
+
+Run `job-agent discovery-monitor --once` independently of the poller and
+scheduled discovery command. It reads PostgreSQL history and emits newly raised
+or cooldown-expired alerts as JSON lines. Alert state is also retained in
+`monitor_alerts`, including owner, action and runbook. An outbox retains alerts
+when output fails and retries them on the next run. A crash after output but
+before the delivery record commits can repeat an alert. A separate scheduler is
+required so missed producer runs are detectable.
+
+`MONITOR_CRON_INTERVAL`, `MONITOR_CRON_MAX_AGE`, `MONITOR_BOARD_MAX_AGE`, and
+`MONITOR_ALERT_COOLDOWN` accept positive Go durations. Their defaults are ten
+minutes, 30 minutes, two hours, and one hour respectively.
+`MONITOR_FAILURE_THRESHOLD` is a positive integer and
+defaults to three. Cached and mock snapshots do not satisfy live freshness.
+Empty and coverage-drop alerts require two low live snapshots against at least
+three earlier live observations. The current coverage-drop threshold is half
+the average of the preceding three snapshots.

@@ -53,6 +53,9 @@ func recordFetchFailure(ctx context.Context, db *sql.DB, lease Lease, started ti
 		retryClass = ClassifyProviderError(provider.Status)
 		retryAt = provider.RetryAfter
 	}
+	if errors.Is(err, ErrInvalidBoard) {
+		retryClass = "schema"
+	}
 	if errors.Is(err, policy.ErrCapabilityDenied) || errors.Is(err, policy.ErrSourceUnregistered) || errors.Is(err, policy.ErrGlobalStopped) || errors.Is(err, policy.ErrPolicyChanged) || errors.Is(err, policy.ErrIntakeDenied) {
 		retryClass = "access_denied"
 	}
