@@ -2,10 +2,7 @@ package boardpoll
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -101,13 +98,12 @@ func ProcessBoard(ctx context.Context, db *sql.DB, lease Lease, config ProcessCo
 	if err != nil {
 		return recordFetchFailure(ctx, db, lease, started, config.TraceID, decision.CompanyTier, config.Retry, "AUDIT", err)
 	}
-	digest := sha256.Sum256(snapshot.Data)
-	var previous sql.NullString
-	err = db.QueryRowContext(ctx, `SELECT s.content_sha256 FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id WHERE r.board_id=$1 AND s.is_live_observation ORDER BY r.finished_at DESC LIMIT 1`, lease.BoardID).Scan(&previous)
+	var previous []byte
+	err = db.QueryRowContext(ctx, `SELECT s.payload FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id WHERE r.board_id=$1 AND s.is_live_observation ORDER BY r.finished_at DESC LIMIT 1`, lease.BoardID).Scan(&previous)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
-	diff, err := json.Marshal(map[string]any{"board_id": lease.BoardID, "source_mode": snapshot.Mode, "previous_hash": previous.String, "observed_hash": hex.EncodeToString(digest[:]), "changed": !previous.Valid || previous.String != hex.EncodeToString(digest[:])})
+	diff, err := shadowDiff(lease.BoardID, lease.Provider, snapshot.Mode, previous, snapshot.Data)
 	if err != nil {
 		return err
 	}
