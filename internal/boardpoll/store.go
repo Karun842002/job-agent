@@ -13,11 +13,12 @@ import (
 
 // Lease identifies exclusive, time-limited ownership of one due board.
 type Lease struct {
-	BoardID   int64
-	Provider  string
-	BoardKey  string
-	Token     string
-	ExpiresAt time.Time
+	BoardID             int64
+	Provider            string
+	BoardKey            string
+	Token               string
+	ExpiresAt           time.Time
+	ConsecutiveFailures int
 }
 
 // ClaimDue atomically assigns a due board to one caller.
@@ -40,9 +41,9 @@ func ClaimDue(ctx context.Context, db *sql.DB, duration time.Duration) (Lease, e
  UPDATE board_poll_schedule s SET lease_token=$1,
  lease_expires_at=now()+($2 * interval '1 second')
  FROM due WHERE s.board_id=due.board_id
- RETURNING s.board_id,s.lease_token,s.lease_expires_at
- ) SELECT c.board_id,b.provider,b.board_key,c.lease_token,c.lease_expires_at
- FROM claimed c JOIN ats_boards b ON b.id=c.board_id`, token, duration.Seconds()).Scan(&lease.BoardID, &lease.Provider, &lease.BoardKey, &lease.Token, &lease.ExpiresAt)
+ RETURNING s.board_id,s.lease_token,s.lease_expires_at,s.consecutive_failures
+ ) SELECT c.board_id,b.provider,b.board_key,c.lease_token,c.lease_expires_at,c.consecutive_failures
+ FROM claimed c JOIN ats_boards b ON b.id=c.board_id`, token, duration.Seconds()).Scan(&lease.BoardID, &lease.Provider, &lease.BoardKey, &lease.Token, &lease.ExpiresAt, &lease.ConsecutiveFailures)
 	if err != nil {
 		return Lease{}, fmt.Errorf("claim due board: %w", err)
 	}

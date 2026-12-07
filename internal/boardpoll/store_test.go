@@ -16,6 +16,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"karun.tech/jobagent/internal/audit"
+	"karun.tech/jobagent/internal/policy"
 )
 
 func TestClaimDueConcurrentAndExpired(t *testing.T) {
@@ -221,11 +222,80 @@ func TestClaimDueConcurrentAndExpired(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := RunLive(ctx, db, pipelineLease, source, "pipeline-trace", "T1", time.Hour, func(context.Context) error { return nil }, allow); err != nil {
+	if err := RunLive(ctx, db, pipelineLease, source, "pipeline-trace", "T1", time.Hour, RetryPolicy{SourceMode: "cached", Base: time.Second, Maximum: time.Minute, MaxFailures: 3}, func(context.Context) error { return nil }, allow); err != nil {
 		t.Fatalf("offline pipeline: %v", err)
 	}
 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id WHERE r.board_id=$1`, boardID).Scan(&snapshots); err != nil || snapshots != 2 {
 		t.Fatalf("pipeline snapshots=%d error=%v", snapshots, err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE board_poll_schedule SET next_due_at=now() WHERE board_id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+	failedLease, err := ClaimDue(ctx, db, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	retryAt := time.Now().Add(10 * time.Minute).Truncate(time.Second)
+	providerErr := &ProviderError{Status: 429, RetryAfter: retryAt}
+	err = RunLive(ctx, db, failedLease, errorSource{err: providerErr}, "retry-trace", "T1", time.Hour, RetryPolicy{SourceMode: "mock", Base: time.Second, Maximum: time.Minute, MaxFailures: 3}, func(context.Context) error { return nil }, allow)
+	if !errors.Is(err, providerErr) {
+		t.Fatalf("provider failure: %v", err)
+	}
+	var due time.Time
+	if err := db.QueryRowContext(ctx, `SELECT next_due_at FROM board_poll_schedule WHERE board_id=$1`, boardID).Scan(&due); err != nil || due.Before(retryAt) {
+		t.Fatalf("retry due=%v want >=%v error=%v", due, retryAt, err)
+	}
+	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM board_poll_snapshots s JOIN board_poll_runs r ON r.id=s.run_id WHERE r.board_id=$1`, boardID).Scan(&snapshots); err != nil || snapshots != 2 {
+		t.Fatalf("failed poll changed snapshots=%d error=%v", snapshots, err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE board_poll_schedule SET next_due_at=now(),dead_lettered_at=NULL WHERE board_id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+	timeoutLease, err := ClaimDue(ctx, db, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = RunLive(ctx, db, timeoutLease, errorSource{err: context.DeadlineExceeded}, "timeout-trace", "T1", time.Hour, RetryPolicy{SourceMode: "mock", Base: time.Second, Maximum: time.Minute, MaxFailures: 10}, func(context.Context) error { return nil }, allow)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("timeout: %v", err)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE board_poll_schedule SET next_due_at=now(),dead_lettered_at=NULL WHERE board_id=$1`, boardID); err != nil {
+		t.Fatal(err)
+	}
+	deniedLease, err := ClaimDue(ctx, db, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = RunLive(ctx, db, deniedLease, errorSource{err: policy.ErrCapabilityDenied}, "denied-trace", "T1", time.Hour, RetryPolicy{SourceMode: "live", Base: time.Second, Maximum: time.Minute, MaxFailures: 10}, func(context.Context) error { return nil }, allow)
+	if !errors.Is(err, policy.ErrCapabilityDenied) {
+		t.Fatalf("denial: %v", err)
+	}
+	var deniedClass string
+	if err := db.QueryRowContext(ctx, `SELECT retry_class FROM board_poll_runs WHERE lease_token=$1`, deniedLease.Token).Scan(&deniedClass); err != nil || deniedClass != "access_denied" {
+		t.Fatalf("denied class=%s error=%v", deniedClass, err)
+	}
+	for _, test := range []struct {
+		status int
+		class  string
+		dead   bool
+	}{{500, "transient", false}, {404, "permanent", true}} {
+		if _, err := db.ExecContext(ctx, `UPDATE board_poll_schedule SET next_due_at=now(),dead_lettered_at=NULL WHERE board_id=$1`, boardID); err != nil {
+			t.Fatal(err)
+		}
+		lease, err := ClaimDue(ctx, db, time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+		providerErr := &ProviderError{Status: test.status}
+		err = RunLive(ctx, db, lease, errorSource{err: providerErr}, "failure-trace", "T1", time.Hour, RetryPolicy{SourceMode: "mock", Base: time.Second, Maximum: time.Minute, MaxFailures: 10}, func(context.Context) error { return nil }, allow)
+		if !errors.Is(err, providerErr) {
+			t.Fatalf("status %d: %v", test.status, err)
+		}
+		var gotClass string
+		var gotDead bool
+		if err := db.QueryRowContext(ctx, `SELECT r.retry_class,s.dead_lettered_at IS NOT NULL FROM board_poll_runs r JOIN board_poll_schedule s ON s.board_id=r.board_id WHERE r.lease_token=$1`, lease.Token).Scan(&gotClass, &gotDead); err != nil || gotClass != test.class || gotDead != test.dead {
+			t.Fatalf("status=%d class=%s dead=%t error=%v", test.status, gotClass, gotDead, err)
+		}
 	}
 
 }
