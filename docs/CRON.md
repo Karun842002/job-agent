@@ -85,3 +85,7 @@ defaults to three. Cached and mock snapshots do not satisfy live freshness.
 Empty and coverage-drop alerts require two low live snapshots against at least
 three earlier live observations. The current coverage-drop threshold is half
 the average of the preceding three snapshots.
+
+After reviewing a dead-lettered board, use `go run ./cmd/admin boards retry --id
+ID` to requeue it. The action records an audit event. The next read still
+requires the current source and tier policy to allow it.

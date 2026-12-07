@@ -55,7 +55,7 @@ func mainRun(ctx context.Context, args []string, out io.Writer) error {
 
 func (a app) run(ctx context.Context, args []string) error {
 	if len(args) < 2 {
-		return errors.New("usage: admin companies import | boards discover|validate|list|failures | jobs ingest")
+		return errors.New("usage: admin companies import | boards discover|validate|list|failures|retry | jobs ingest")
 	}
 	switch {
 	case args[0] == "jobs" && args[1] == "ingest":
@@ -139,6 +139,21 @@ func (a app) run(ctx context.Context, args []string) error {
 			return err
 		}
 		return a.writeJSON(value)
+	case args[0] == "boards" && args[1] == "retry":
+		flags := flag.NewFlagSet("boards retry", flag.ContinueOnError)
+		flags.SetOutput(io.Discard)
+		boardID := flags.String("id", "", "dead-lettered board ID")
+		if err := flags.Parse(args[2:]); err != nil {
+			return err
+		}
+		id, err := positiveID(*boardID)
+		if err != nil || flags.NArg() != 0 {
+			return errors.New("usage: admin boards retry --id id")
+		}
+		if err := boardpoll.RetryDeadLetter(ctx, a.db, id); err != nil {
+			return err
+		}
+		return a.writeJSON(map[string]any{"requeued_board_id": id})
 	case args[0] == "boards" && args[1] == "failures":
 		flags := flag.NewFlagSet("boards failures", flag.ContinueOnError)
 		flags.SetOutput(io.Discard)
@@ -170,7 +185,7 @@ func (a app) run(ctx context.Context, args []string) error {
 		}
 		return a.writeJSON(values)
 	default:
-		return errors.New("unknown operation; usage: admin companies import | boards discover|validate|list|failures | jobs ingest")
+		return errors.New("unknown operation; usage: admin companies import | boards discover|validate|list|failures|retry | jobs ingest")
 	}
 }
 

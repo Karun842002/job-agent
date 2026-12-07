@@ -4,7 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
+
+	"karun.tech/jobagent/internal/audit"
 )
 
 // DeadLetter describes a board that requires operator review.
@@ -37,4 +40,32 @@ func ListDeadLetters(ctx context.Context, db *sql.DB, after int64) ([]DeadLetter
 		result = append(result, item)
 	}
 	return result, rows.Err()
+}
+
+// RetryDeadLetter requeues a reviewed board without bypassing future policy checks.
+func RetryDeadLetter(ctx context.Context, db *sql.DB, boardID int64) error {
+	if db == nil || boardID <= 0 {
+		return errors.New("invalid board ID")
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	result, err := tx.ExecContext(ctx, `UPDATE board_poll_schedule SET dead_lettered_at=NULL,consecutive_failures=0,next_due_at=now() WHERE board_id=$1 AND dead_lettered_at IS NOT NULL AND lease_token IS NULL`, boardID)
+	if err != nil {
+		return err
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count != 1 {
+		return sql.ErrNoRows
+	}
+	reference := fmt.Sprintf("board:%d", boardID)
+	if _, err = audit.Append(ctx, tx, audit.Event{Name: "board_poll_requeued", Actor: "operator", Cause: "manual_review", EvidenceRef: &reference}); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

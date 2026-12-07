@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"karun.tech/jobagent/internal/boardpoll"
 )
 
 func TestPollBoardsCachedModes(t *testing.T) {
@@ -218,6 +220,19 @@ func TestPollBoardsCachedModes(t *testing.T) {
 			var due float64
 			if err = db.QueryRow(`SELECT extract(epoch FROM (next_due_at-now())) FROM board_poll_schedule`).Scan(&due); err != nil || due < 590 {
 				t.Fatalf("rate limit retry=%f error=%v", due, err)
+			}
+		}
+		if failureCase.name == "blocked" {
+			var boardID int64
+			if err = db.QueryRow(`SELECT id FROM ats_boards WHERE board_key='test'`).Scan(&boardID); err != nil {
+				t.Fatal(err)
+			}
+			if err = boardpoll.RetryDeadLetter(context.Background(), db, boardID); err != nil {
+				t.Fatal(err)
+			}
+			var events int
+			if err = db.QueryRow(`SELECT count(*) FROM audit_events WHERE event_name='board_poll_requeued'`).Scan(&events); err != nil || events != 1 {
+				t.Fatalf("requeue events=%d error=%v", events, err)
 			}
 		}
 		if failureCase.exception != "" {
