@@ -70,6 +70,8 @@ Use branch `issue/<number>-<short-slug>`. Work only within the approved Issue's 
 
 **PR-ready:** ≥90/100, every acceptance criterion `PASS`, required CI checks green, no high-confidence critical defect or unapproved effect. `UNKNOWN` is not `PASS`. Overall score never overrides a failed acceptance criterion. Provide file/line-specific actionable findings with risk and confidence; avoid unsupported speculation.
 
+**Test artifacts are required for functional PRs.** Attach or link reviewer-accessible artifacts that together demonstrate the PR's entire functional scope and affected acceptance criteria. Choose evidence appropriate to the change, such as CI test results and logs, fixture inputs and outputs, API responses, screenshots or recordings, migration results, or reproducible command output. Document what each artifact shows, the tested commit and environment, how to reproduce it, the observed result, and any gaps or limitations. A test name or a green check alone is not a substitute for the artifacts needed to evaluate the behavior. Redact secrets and personal data, and use storage accessible to the reviewer. If an artifact cannot be shared safely, provide an appropriately redacted alternative and explain its limits. This requirement may be skipped **only when the PR has no meaningful functional change**; state that reason in the PR. Missing or inaccessible required evidence is a review blocker.
+
 After each fix, rerun relevant tests and the review. Stop after three unsuccessful review/fix rounds; report the blocker in the Issue. A requirement change returns to §3 and must receive human approval.
 
 ### Test suite lifecycle
