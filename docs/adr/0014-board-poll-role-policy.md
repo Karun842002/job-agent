@@ -33,4 +33,4 @@ The board may contain postings from disabled or unassigned roles, which must be 
 
 ## Resolution
 
-The owner approved this ADR and the associated issue changes on 2026-12-07 in the project conversation. Implementation PR is pending.
+The owner approved this ADR and the associated issue changes on 2026-12-07 in the project conversation. Implementation is in [PR #60](https://github.com/Karun842002/job-agent/pull/60), pending human review and merge.

@@ -54,5 +54,5 @@ Keep separate source listings in Phase 2. Continue to expose and dismiss suspect
 - **Date & evidence:** 2026-12-08, project conversation: “Accept ADR and issue changes (Recommended)”.
 - **Issue backlink URL / update confirmation:** [#56](https://github.com/Karun842002/job-agent/issues/56) and [#59](https://github.com/Karun842002/job-agent/issues/59) updated on 2026-12-08.
 - **Affected Issue AC revisions and reapproval evidence:** Owner accepted the ADR and issue changes on 2026-12-08; #56 is reconciled to that decision.
-- **Linked implementation PR(s):** Pending.
+- **Linked implementation PR(s):** [#60](https://github.com/Karun842002/job-agent/pull/60), pending human review and merge.
 - **Supersession note:** None.
