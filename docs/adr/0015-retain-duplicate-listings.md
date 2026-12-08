@@ -5,7 +5,7 @@
 - **Decision owner / approver:** Human project owner
 - **Approval evidence:** Pending explicit acceptance of this ADR and the affected issue changes.
 - **Related GitHub Issues:** [#56](https://github.com/Karun842002/job-agent/issues/56), [#59](https://github.com/Karun842002/job-agent/issues/59)
-- **Issue ADR backlink:** To be recorded in #56 and #59.
+- **Issue ADR backlink:** [#56](https://github.com/Karun842002/job-agent/issues/56) and [#59](https://github.com/Karun842002/job-agent/issues/59) decision sections.
 - **Work status while uncertain:** The affected #56 acceptance criterion remains blocked until reconciliation and approval.
 - **Affected specification:** `PHASED_SPEC.md` §4.3, §7 Phase 2, FR-09, P2-008; application-policy exploration #59.
 - **Supersedes:** None.
@@ -52,7 +52,7 @@ Keep separate source listings in Phase 2. Continue to expose and dismiss suspect
 
 - **Approved/rejected by:** Pending.
 - **Date & evidence:** Pending.
-- **Issue backlink URL / update confirmation:** Pending.
+- **Issue backlink URL / update confirmation:** [#56](https://github.com/Karun842002/job-agent/issues/56) and [#59](https://github.com/Karun842002/job-agent/issues/59) updated on 2026-12-08.
 - **Affected Issue AC revisions and reapproval evidence:** Pending.
 - **Linked implementation PR(s):** Pending.
 - **Supersession note:** None.
