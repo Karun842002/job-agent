@@ -18,7 +18,7 @@ Recommended issue labels: `needs-quality-review`, `needs-revision`, `awaiting-is
 ### Keep GitHub Issue status current
 
 - Record human approval on the Issue and apply `approved-for-implementation` after human confirmation. Update the Issue when work starts and apply `in-progress`.
-- When a blocker stops work, apply `blocked`, replace the active work status, and record the blocker, affected acceptance criteria, and what would unblock it. Clear the label when work resumes.
+- When a blocker stops work, apply `blocked`, replace the active work status, and record a detailed blocker description as specified in §3. Clear the label when work resumes.
 - When the PR opens, replace `in-progress` with `in-review`. Link the PR and record acceptance-check results on the Issue. Keep the Issue open through review.
 - After verifying the PR merged and all Issue acceptance criteria are satisfied, record the merged PR and verification evidence, clear active status labels, and verify the Issue is closed. Use a closing reference for a PR that completes the Issue. If work remains, keep the Issue open and record the remaining scope and current status.
 
@@ -43,7 +43,9 @@ Comment on the Issue with: scored dimensions, reasons, specific improvements, bl
 
 **Mandatory uncertainty gate:** At any stage, an unclear or low-confidence consequential move is a **stop condition**, not a prompt to guess. Examples: contradicting requirements, ambiguous ACs, non-obvious implementation alternatives, unclear provider permissions, missing migration/rollback guarantees or uncertain safety consequences. Pause only the affected work; label its Issue `blocked`. A high rubric score does not waive this rule.
 
-1. **Ask:** Post a concise question in the existing GitHub Issue or ask the human directly, citing the affected AC, missing fact, viable options, impact of each, and a clearly unapproved recommendation. Do not invent an answer or repeat an already resolved question.
+**Describe the blocker:** In the existing Issue and the message to the human, provide enough context to understand and resolve the problem without reconstructing the work. Include the affected requirement or acceptance criterion; the expected and observed situation; why progress is blocked and what is affected; relevant evidence and attempts already made; and the action or information needed to proceed. For a decision, include viable options, their consequences, and a tentative recommendation marked as unapproved. Use a concrete example when it clarifies the trade-off. Separate facts from assumptions, link relevant evidence, and redact sensitive information. Keep the question focused while giving the explanation the situation needs.
+
+1. **Ask:** Present the precise unresolved question or action needed, with the blocker description above. Do not invent an answer or repeat an already resolved question.
 2. **Capture:** When the human answers, preserve the exact decision, date, source and any remaining uncertainties. If a new decision changes requirement interpretation, scope, ACs, contracts, implementation direction or a consequential trade-off, create the next numbered ADR from `docs/adr/0000-template.md`. Add a new chronological row to `docs/adr/README.md`; do not overwrite an earlier accepted decision.
 3. **Backlink:** Update **the same Issue** under `Decisions / ADR references` with `ADR-NNNN`, a link, brief decision, impacted ACs and `Proposed`/`Accepted` state. In the ADR, link back to the Issue and discussion. If the Issue cannot be modified, prepare the proposed text and leave the task blocked/pending update.
 4. **Approve and reconcile:** The human must explicitly accept a consequential ADR and reapprove any materially changed, previously approved Issue. Only then update the spec, Issue ACs, tests and approval references consistently. A question answered does not necessarily constitute authorisation to change approved scope.
@@ -69,6 +71,22 @@ Use branch `issue/<number>-<short-slug>`. Work only within the approved Issue's 
 **PR-ready:** ≥90/100, every acceptance criterion `PASS`, required CI checks green, no high-confidence critical defect or unapproved effect. `UNKNOWN` is not `PASS`. Overall score never overrides a failed acceptance criterion. Provide file/line-specific actionable findings with risk and confidence; avoid unsupported speculation.
 
 After each fix, rerun relevant tests and the review. Stop after three unsuccessful review/fix rounds; report the blocker in the Issue. A requirement change returns to §3 and must receive human approval.
+
+### Test suite lifecycle
+
+The issue implementer owns the affected suites through PR verification. The reviewer checks that each retained scenario still detects a meaningful failure. Apply the following cycle to unit, integration, pipeline and end-to-end (E2E) tests.
+
+| Suite | Boundary under test | Example |
+|---|---|---|
+| Unit | One rule or transformation with controlled inputs | A retry deadline respects the provider’s retry interval. |
+| Integration | One component interacting with a real dependency or local protocol endpoint | Concurrent pollers using PostgreSQL cannot both claim the same board. |
+| Pipeline | Connected processing stages exchanging their actual outputs | Replay a board snapshot through normalization and indexing. Search returns one job revision. |
+| End-to-end | An operator or user journey from its normal entry point to an observable outcome | Invoke the poll CLI against a local fixture server and inspect the recorded run and snapshot. |
+
+1. **Plan and create.** For each changed acceptance criterion, identify the failure to catch, applicable suite, existing coverage and any missing case. Include the command, fixture and expected result. Reuse a case that already proves the criterion. Explain any inapplicable level briefly.
+2. **Maintain.** Change tests and versioned fixtures alongside the behaviour they verify. When a stub gains a real peer, run the same contract cases against both and exercise the connected pipeline. Investigate flaky failures and record outstanding repairs with an owner in a linked issue.
+3. **Evaluate relevance.** At PR review, inspect the affected assertions against current requirements, supported inputs and known regressions. At phase exit, repeat across the services delivered in that phase. Identify gaps, stale expectations and overlapping cases. Similar inputs may still protect distinct boundaries.
+4. **Prune with evidence.** Remove or consolidate a test when its behaviour has been retired or another case detects the same failure at the required boundary. Cite the approved requirement change or surviving test in the PR. Run the affected suites after pruning and record results. Preserve coverage of supported historical inputs, policy controls and past regressions while those risks apply.
 
 ## 5. Single-responsibility commits and PR rules
 

@@ -12,7 +12,7 @@ Closes #
 
 ## Verification
 
-List commands executed, results, relevant CI checks, and any unavailable checks.
+List commands executed, results, relevant CI checks, and any unavailable checks. Summarize the relevance review for affected unit, integration, pipeline and end-to-end suites. Identify cases added or updated, any gaps, and the surviving test or retired requirement for each pruned case.
 
 ## Decisions and risks
 
