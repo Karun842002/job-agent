@@ -18,6 +18,7 @@ type Run struct {
 type Board struct {
 	ID              int64
 	Due             time.Time
+	ScheduledSince  time.Time
 	Cadence         time.Duration
 	LastLive        *time.Time
 	Failures        int
@@ -85,7 +86,11 @@ func Evaluate(cfg Config, runs []Run, boards []Board) []Finding {
 		} else if board.Cadence > 0 && board.Cadence*2 > maxAge {
 			maxAge = board.Cadence * 2
 		}
-		if (board.LastLive != nil && cfg.Now.Sub(*board.LastLive) > maxAge) || (board.LastLive == nil && board.Due.Before(cfg.Now.Add(-maxAge))) {
+		firstDue := board.ScheduledSince
+		if firstDue.IsZero() {
+			firstDue = board.Due
+		}
+		if (board.LastLive != nil && cfg.Now.Sub(*board.LastLive) > maxAge) || (board.LastLive == nil && firstDue.Before(cfg.Now.Add(-maxAge))) {
 			findings = append(findings, Finding{Fingerprint: "board_stale:" + subject, Reason: "stale_board", Subject: subject, Owner: "operator", Action: "Inspect board permissions and poll history", Runbook: "docs/CRON.md"})
 		}
 		if board.Failures >= cfg.FailureThreshold {

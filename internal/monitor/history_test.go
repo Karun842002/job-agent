@@ -132,7 +132,7 @@ func TestLoadIgnoresOfflineSnapshotsForFreshness(t *testing.T) {
 		`INSERT INTO role_families(name,role_tier_id) VALUES('Engineer','R')`,
 		`INSERT INTO ats_boards(company_id,provider,board_key,state) SELECT id,'greenhouse','test','verified' FROM companies`,
 		`INSERT INTO source_policies(source,poll_allowed) VALUES('boards-api.greenhouse.io',true),('board:greenhouse:test',true)`,
-		`INSERT INTO board_poll_schedule(board_id,next_due_at) SELECT id,now()-interval '3 hours' FROM ats_boards`,
+		`INSERT INTO board_poll_schedule(board_id,next_due_at,scheduled_since) SELECT id,now()+interval '1 hour',now()-interval '3 hours' FROM ats_boards`,
 		`INSERT INTO board_poll_runs(board_id,lease_token,started_at,finished_at,source_mode,step_mode,outcome,retry_class,trace_id,company_tier) SELECT id,'fixture',now(),now(),'cached','LIVE','success','none','trace','C' FROM ats_boards`,
 		`INSERT INTO board_poll_snapshots(run_id,payload,content_sha256,captured_at,is_live_observation) SELECT id,convert_to('{"jobs":[]}','UTF8'),'hash',now(),false FROM board_poll_runs`,
 	}
@@ -147,6 +147,15 @@ func TestLoadIgnoresOfflineSnapshotsForFreshness(t *testing.T) {
 	}
 	if len(boards) != 1 || boards[0].LastLive != nil {
 		t.Fatalf("offline affected freshness: %+v", boards)
+	}
+	foundStale := false
+	for _, finding := range Evaluate(Config{Now: time.Now().UTC(), CronMaxAge: time.Hour, BoardMaxAge: 2 * time.Hour, FailureThreshold: 3}, nil, boards) {
+		if finding.Reason == "stale_board" {
+			foundStale = true
+		}
+	}
+	if !foundStale {
+		t.Fatal("cached replay hid a board that has never been observed live")
 	}
 	for i := 0; i < 5; i++ {
 		var id int64

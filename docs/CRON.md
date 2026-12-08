@@ -85,6 +85,8 @@ required so missed producer runs are detectable.
 minutes, 30 minutes, two hours, and one hour respectively.
 `MONITOR_FAILURE_THRESHOLD` is a positive integer and
 defaults to three. Cached and mock snapshots do not satisfy live freshness.
+For a board with no live observation, freshness is measured from when its poll
+schedule was created; replaying offline snapshots does not restart that clock.
 Empty and coverage-drop alerts require two low live snapshots against at least
 three earlier live observations. The current coverage-drop threshold is half
 the average of the preceding three snapshots.
