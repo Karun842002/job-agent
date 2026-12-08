@@ -35,11 +35,11 @@ type Source interface {
 type Cached struct{ Dir string }
 
 func validKey(key string) bool {
-	if key == "" || key == "." || key == ".." {
+	if key == "" || len(key) > 200 || key == "." || key == ".." {
 		return false
 	}
 	for _, c := range key {
-		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.') {
 			return false
 		}
 	}

@@ -7,12 +7,26 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"karun.tech/jobagent/internal/boardmock"
 )
+
+func TestBoardKeyMatchesRegistryContract(t *testing.T) {
+	for _, key := range []string{"example.co", "a..b", "board_1", strings.Repeat("a", 200)} {
+		if !validKey(key) {
+			t.Errorf("valid key rejected: %q", key)
+		}
+	}
+	for _, key := range []string{"", ".", "..", "../example", "a/b", "a%2fb", strings.Repeat("a", 201)} {
+		if validKey(key) {
+			t.Errorf("invalid key accepted: %q", key)
+		}
+	}
+}
 
 func TestLocalSources(t *testing.T) {
 	dir := t.TempDir()
