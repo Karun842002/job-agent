@@ -29,7 +29,17 @@ type Candidate struct {
 // Inspector finds board references without running a browser or model.
 type Inspector struct {
 	DB    *sql.DB
-	fetch func(context.Context, string, []string, func(context.Context, string) error) (int, []byte, string, error)
+	fetch PageFetcher
+}
+
+// PageFetcher supplies a bounded page response after checking the provided
+// authorization callback. It permits isolated fixtures at the network boundary.
+type PageFetcher func(context.Context, string, []string, func(context.Context, string) error) (int, []byte, string, error)
+
+// NewInspectorWithFetcher substitutes the network boundary while retaining
+// discovery parsing, policy checks, and persistence.
+func NewInspectorWithFetcher(db *sql.DB, fetch PageFetcher) *Inspector {
+	return &Inspector{DB: db, fetch: fetch}
 }
 
 // NewInspector creates a policy-gated careers-page inspector.

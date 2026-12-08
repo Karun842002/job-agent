@@ -1,9 +1,8 @@
 # Cron entry points
 
 Build the command with `go build -o /path/to/job-agent ./cmd/job-agent`.
-The `poll-boards` command uses PostgreSQL and the configured source without a
-fixture. Production company discovery is still pending. Do not
-install the examples until the corresponding commands are complete and configured.
+The discovery, polling and monitor commands use PostgreSQL without a fixture.
+Configure source permissions and tier policies before installing the examples.
 
 For offline verification, pass `--fixture /path/to/fixture.json` after
 `--once`. The JSON object accepts a `companies` array, an `as_of` RFC 3339
@@ -12,26 +11,20 @@ and `finished_at` fields. The synthetic monitor checks for a recent successful
 discovery and polling run. These fixture checks perform no network access and
 are not a production run-history monitor.
 
-For Linux or WSL with a running cron service, example entries are:
-
-```cron
-*/10 * * * * /path/to/job-agent discover-companies --once
-*/10 * * * * /path/to/job-agent poll-boards --once
-*/10 * * * * /path/to/job-agent discovery-monitor --once
-```
-
 Schedules and paths must be configured for the deployment. Discovery and polling
-run independently from the monitor. See the specification §9.1 for run history,
-concurrency, monitoring and alerting requirements.
+run independently from the monitor. Use the wrapper below to record producer
+history for the independent monitor.
 
 ## Invocation wrapper
 
 Build `go build -o /path/to/cron-wrapper ./cmd/cron-wrapper`, apply the current
 migrations, and provide `DATABASE_URL` to cron through its deployment's secret
-configuration. For example, once the production poller is implemented:
+configuration. For example:
 
 ```cron
 */10 * * * * /path/to/cron-wrapper -job poll-boards -log /private/path/poll.jsonl -- /path/to/job-agent poll-boards --once
+*/10 * * * * /path/to/cron-wrapper -job discover-companies -log /private/path/discovery.jsonl -- /path/to/job-agent discover-companies --once
+*/10 * * * * /path/to/job-agent discovery-monitor --once
 ```
 
 The wrapper records a running invocation in PostgreSQL before starting the child
@@ -41,6 +34,16 @@ finish, allowing the independent monitor to detect a stuck invocation. A child
 failure is recorded and its exit status is returned. If the history store or log
 is unavailable, the wrapper reports an error. The logged scheduled time is the
 observed start time because cron does not supply its intended tick time.
+
+## Company discovery
+
+`job-agent discover-companies --once` processes up to 100 registered seeds per
+tick with the existing company-tier and source permissions. A durable cursor
+rotates through the registry, and a PostgreSQL advisory lock prevents overlap.
+Individual failures are logged by seed ID without URLs and do not prevent
+other seeds from progressing. Failed seeds are retried on a later rotation.
+Dynamic or blocked sites follow the existing browser-exception handoff. This
+command never invokes a browser or model.
 
 ## Poller source selection
 

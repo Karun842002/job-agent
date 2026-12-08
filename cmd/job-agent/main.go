@@ -65,9 +65,14 @@ func run(args []string) int {
 		}
 		return 0
 	}
-	if *fixturePath == "" {
-		fmt.Fprintf(os.Stderr, "%s: production implementation is not yet available\n", command)
-		return 1
+	if *fixturePath == "" && command == "discover-companies" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := discoverCompanies(ctx); err != nil {
+			fmt.Fprintf(os.Stderr, "discover-companies: %v\n", err)
+			return 1
+		}
+		return 0
 	}
 	file, err := os.Open(*fixturePath)
 	if err != nil {
