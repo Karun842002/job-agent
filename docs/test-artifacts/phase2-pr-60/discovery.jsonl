@@ -1,0 +1,2 @@
+{"run_id":"3bc1ec3e81d7e7972ddf195003f89997","job":"discover-companies","event":"started","at":"2026-12-08T04:52:22.905006703Z"}
+{"run_id":"3bc1ec3e81d7e7972ddf195003f89997","job":"discover-companies","event":"finished","at":"2026-12-08T04:52:22.928387064Z","duration_ms":23,"exit_code":0}
