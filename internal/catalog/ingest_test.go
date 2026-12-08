@@ -240,6 +240,24 @@ func TestIngestReplayAndClosure(t *testing.T) {
 	if err = db.QueryRow(`SELECT count(*) FROM audit_events WHERE event_name='duplicate_dismissed'`).Scan(&events); err != nil || events != 1 {
 		t.Fatalf("audit events=%d error=%v", events, err)
 	}
+	var retainedJobs, retainedSources, retainedVersions int
+	if err = db.QueryRow(`SELECT count(*) FROM jobs WHERE id IN ($1,$2)`, a, b).Scan(&retainedJobs); err != nil {
+		t.Fatal(err)
+	}
+	if err = db.QueryRow(`SELECT count(*) FROM source_jobs WHERE job_id IN ($1,$2)`, a, b).Scan(&retainedSources); err != nil {
+		t.Fatal(err)
+	}
+	if err = db.QueryRow(`SELECT count(*) FROM job_versions WHERE job_id IN ($1,$2)`, a, b).Scan(&retainedVersions); err != nil {
+		t.Fatal(err)
+	}
+	if retainedJobs != 2 || retainedSources != 2 || retainedVersions < 2 {
+		t.Fatalf("dismissal changed history: jobs=%d sources=%d versions=%d", retainedJobs, retainedSources, retainedVersions)
+	}
+	merge := httptest.NewRecorder()
+	review.ServeHTTP(merge, httptest.NewRequest(http.MethodPost, fmt.Sprintf("/api/v1/job-duplicates/%d/%d/merge", a, b), nil))
+	if merge.Code != http.StatusNotFound {
+		t.Fatalf("unexpected merge endpoint status=%d", merge.Code)
+	}
 
 	mux := http.NewServeMux()
 	Register(mux, db)
