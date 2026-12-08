@@ -33,7 +33,7 @@ This file is the **index**, not another requirements specification. Each accepte
 
 | [ADR-0014](0014-board-poll-role-policy.md) | Board-level role policy and mixed modes | Accepted (owner approval) | P2-002, P2-011; #55 | — |
 
-| [ADR-0015](0015-retain-duplicate-listings.md) | Retain duplicate listings and explore application policies | Proposed | FR-09, P2-008; #56, #59 | — |
+| [ADR-0015](0015-retain-duplicate-listings.md) | Retain duplicate listings and explore application policies | Accepted (owner approval) | FR-09, P2-008; #56, #59 | — |
 
 ## Minimal operating rules
 

@@ -350,7 +350,7 @@ Salary is **not** imputed from absence. Posted date must be distinguished from f
 | `mail_events` | optionally linked message ID, classification, provenance; minimal retained PII |
 | `outbox_events` | durable notifications/events dispatched after DB commit |
 
-Cross-source canonical merge is conservative: use explicit shared requisition ID and employer identity when reliable. Title + location similarity alone may create candidate duplicates for human review, not irreversible merges.
+Phase 2 retains separate source listings. Title and location similarity may create candidate duplicates for review and dismissal, but does not merge records. Application identity, employer-wide policies, non-merging links and potential future merging will be explored after basic Phase 2 services are running and tested ([ADR-0015](docs/adr/0015-retain-duplicate-listings.md), [#59](https://github.com/Karun842002/job-agent/issues/59)). Any later canonical merge must use reliable evidence such as an explicit shared requisition ID and employer identity; title and location alone are insufficient.
 
 ### 4.4 Application states and allowed transitions
 
@@ -504,7 +504,7 @@ Each phase is independently deployable and must meet its exit criteria before th
 - [ ] **[P2-005]** Cron wrappers capture start, exit status and duration even if the Go binary crashes; protected JSONL + transactional database history.
 - [ ] **[P2-006]** Static dependency test forbids LLM SDK, agent harness and browser automation imports in discovery/monitor packages, plus network-denial tests for model-provider endpoints.
 - [ ] **[P2-007]** Normalisation pipeline, unique source keys, content hashes, job version snapshots.
-- [ ] **[P2-008]** Conservative canonical job matching and duplicate candidate review.
+- [ ] **[P2-008]** Retain separate source listings and provide candidate duplicate review and dismissal. Defer merging and application-policy design to the post-bring-up exploration in #59 (ADR-0015).
 - [ ] **[P2-009]** Closure detection only after **multiple successful complete snapshots** and configurable grace period; failures do not imply closure.
 - [ ] **[P2-010]** Search/filter endpoint and freshness/coverage dashboard.
 - [ ] **[P2-011]** Tier-aware poll cadence and skip logging; audit-mode `poll_jobs` creates a shadow diff but does not change jobs/versions/cursors.
