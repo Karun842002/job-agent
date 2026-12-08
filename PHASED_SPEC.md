@@ -241,6 +241,8 @@ Every workflow step has an independently configurable `StepMode`: `LIVE`, `AUDIT
 
 The UI must provide a tier-by-step grid with bulk toggles, individual company/role overrides, mode explanation, change preview, and audit history. **A step can be in `AUDIT` on T1 and `LIVE` on T2 independently.** For a job affected by both tier axes, resolve the mode for **each axis** using that axis's explicit rule or the `step_defaults` fallback, then take the more restrictive mode (`OFF` > `AUDIT` > `LIVE`). A job-level exception may only make the result more restrictive. Global emergency stop and denied site capability always win. Denied submission permission cannot be overridden by `LIVE`.
 
+For a board-level `poll_jobs` read, resolve the company tier with each enabled, assigned role tier under the same per-axis restrictions. Use LIVE when any eligible role resolves LIVE; otherwise use AUDIT when any resolves AUDIT; otherwise use OFF. Global and source restrictions still apply. Each job is evaluated under its own role tier before subsequent processing. See [ADR-0014](docs/adr/0014-board-poll-role-policy.md).
+
 **Resolution order:** global kill switch and legal/site restrictions → tier enabled flags and assignment → company-axis mode (`company_tier_step_modes` if present, else `step_defaults`) and role-axis mode (`role_tier_step_modes` if present, else `step_defaults`) → most-restrictive combination of those two values → optional narrower job override → explicit per-application approval and submission capability. A `global_hard_limits` map, if configured, may only restrict modes and cannot authorise them. Resolve and persist one immutable `EffectiveStepPolicy` before starting an Activity; re-evaluate at external side-effect boundaries and after approvals resume. `LIVE` means execute only if **all** additional authorisation requirements are met, not unconditional permission.
 
 | Mode | Permitted behaviour | Forbidden behaviour | Durable result |
@@ -348,7 +350,7 @@ Salary is **not** imputed from absence. Posted date must be distinguished from f
 | `mail_events` | optionally linked message ID, classification, provenance; minimal retained PII |
 | `outbox_events` | durable notifications/events dispatched after DB commit |
 
-Cross-source canonical merge is conservative: use explicit shared requisition ID and employer identity when reliable. Title + location similarity alone may create candidate duplicates for human review, not irreversible merges.
+Phase 2 retains separate source listings. Title and location similarity may create candidate duplicates for review and dismissal, but does not merge records. Application identity, employer-wide policies, non-merging links and potential future merging will be explored after basic Phase 2 services are running and tested ([ADR-0015](docs/adr/0015-retain-duplicate-listings.md), [#59](https://github.com/Karun842002/job-agent/issues/59)). Any later canonical merge must use reliable evidence such as an explicit shared requisition ID and employer identity; title and location alone are insufficient.
 
 ### 4.4 Application states and allowed transitions
 
@@ -495,13 +497,14 @@ Each phase is independently deployable and must meet its exit criteria before th
 
 **Deliverables**
 - [ ] **[P2-001]** Greenhouse/Ashby adapters implementing `BoardSource`; response size and timeout limits.
+- [ ] **[P2-013]** Provide a local JSON-backed Greenhouse/Ashby mock and configure mock, cached or live board data without code changes. Offline modes do not call live providers or silently fall back. Record source mode and provenance; cached and mocked observations do not count as fresh live evidence for closure or freshness.
 - [ ] **[P2-002]** OS crontab invokes `poll-boards --once` every configured tick; command leases due boards from PostgreSQL; bounded worker concurrency and rate budgets. **No Temporal or LLM in discovery.**
 - [ ] **[P2-003]** Append-only cron invocation history and per-board polling runs; backoff/jitter, 429 `Retry-After`, dead-letter review.
 - [ ] **[P2-004]** Independent `discovery-monitor --once` cron job verifies expected invocation gaps, last success, stale due boards, abnormal zero-job output, schema/rate-limit spikes, coverage regressions, missed-run counts and consecutive errors. Alert with deduplication and cooldown; no model tokens.
 - [ ] **[P2-005]** Cron wrappers capture start, exit status and duration even if the Go binary crashes; protected JSONL + transactional database history.
 - [ ] **[P2-006]** Static dependency test forbids LLM SDK, agent harness and browser automation imports in discovery/monitor packages, plus network-denial tests for model-provider endpoints.
 - [ ] **[P2-007]** Normalisation pipeline, unique source keys, content hashes, job version snapshots.
-- [ ] **[P2-008]** Conservative canonical job matching and duplicate candidate review.
+- [ ] **[P2-008]** Retain separate source listings and provide candidate duplicate review and dismissal. Defer merging and application-policy design to the post-bring-up exploration in #59 (ADR-0015).
 - [ ] **[P2-009]** Closure detection only after **multiple successful complete snapshots** and configurable grace period; failures do not imply closure.
 - [ ] **[P2-010]** Search/filter endpoint and freshness/coverage dashboard.
 - [ ] **[P2-011]** Tier-aware poll cadence and skip logging; audit-mode `poll_jobs` creates a shadow diff but does not change jobs/versions/cursors.

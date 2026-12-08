@@ -5,6 +5,81 @@ info:
 security:
   - bearerAuth: []
 paths:
+  /api/v1/jobs:
+    get:
+      summary: Search catalog jobs
+      parameters:
+        - in: query
+          name: after
+          schema: { type: integer, format: int64, minimum: 0 }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 200 }
+        - in: query
+          name: state
+          schema: { type: string, enum: [open, closed] }
+        - in: query
+          name: source_class
+          schema: { type: string, enum: [live, offline] }
+      responses:
+        '200':
+          description: Up to 100 jobs ordered by ID
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer, format: int64 }
+                    company_id: { type: integer, format: int64 }
+                    source_class: { type: string, enum: [live, offline] }
+                    title: { type: string }
+                    location: { type: string }
+                    url: { type: string }
+                    state: { type: string, enum: [open, closed] }
+                    last_seen_at: { type: string, format: date-time }
+        '400': { description: Invalid filter }
+        '401': { description: Unauthorized }
+  /api/v1/jobs/{id}:
+    get:
+      summary: Get a job and its version history
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer, format: int64 } }
+        - { in: query, name: before, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: Job and up to 100 versions with snapshot references }
+        '400': { description: Invalid ID }
+        '401': { description: Unauthorized }
+        '404': { description: Job not found }
+  /api/v1/dashboard:
+    get:
+      summary: Board freshness and coverage dashboard
+      parameters:
+        - { in: query, name: after, schema: { type: integer, format: int64, minimum: 0 } }
+      responses:
+        '200': { description: HTML coverage dashboard, content: { text/html: { schema: { type: string } } } }
+        '401': { description: Unauthorized }
+  /api/v1/job-duplicates:
+    get:
+      summary: List pending duplicate candidates
+      parameters:
+        - { in: query, name: after_a, schema: { type: integer, format: int64, minimum: 0 } }
+        - { in: query, name: after_b, schema: { type: integer, format: int64, minimum: 0 } }
+      responses:
+        '200': { description: Up to 100 candidate pairs }
+        '401': { description: Unauthorized }
+  /api/v1/job-duplicates/{a}/{b}/dismiss:
+    post:
+      summary: Dismiss a duplicate candidate without merging jobs
+      parameters:
+        - { in: path, name: a, required: true, schema: { type: integer, format: int64 } }
+        - { in: path, name: b, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Candidate dismissed }
+        '400': { description: Invalid candidate }
+        '401': { description: Unauthorized }
+        '404': { description: Pending candidate not found }
   /api/v1/companies:
     get:
       summary: List companies

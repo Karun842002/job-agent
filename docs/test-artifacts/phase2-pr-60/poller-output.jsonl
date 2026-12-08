@@ -1,0 +1,2 @@
+{"time":"2026-12-08T04:52:28.162891811Z","level":"INFO","msg":"board poll","provider":"greenhouse","board_id":1,"tier":"SMOKE_C","mode":"LIVE","source_mode":"mock","trace_id":"6599c404b32e1476b5d32d4d39ec0c15","outcome":"success","retry_class":"none"}
+{"time":"2026-12-08T04:52:36.801118101Z","level":"INFO","msg":"board poll","provider":"greenhouse","board_id":1,"tier":"SMOKE_C","mode":"LIVE","source_mode":"mock","trace_id":"4cc91b33132f4a5f8b26d6cfe759b88f","outcome":"success","retry_class":"none"}

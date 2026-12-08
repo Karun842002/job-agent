@@ -23,12 +23,17 @@ Describe the user or operational outcome and why it matters.
 
 ## Verification plan
 
-Describe commands, fixtures and evidence needed for each criterion.
+Map each criterion to existing or planned unit, integration, pipeline or end-to-end coverage. Identify the failure to catch, fixtures, stubbed peers, commands and expected evidence. Note any inapplicable levels and cases to update or retire.
 
 ## Decisions / ADR references
 
 Link applicable accepted ADRs and identify open questions. Record the affected
 criteria and approval state for each decision.
+
+If blocked, add a detailed description to this Issue: context and affected
+criteria, expected and observed behavior, impact, evidence and attempts, and
+the action or information needed to proceed. For decisions, include options,
+consequences and a clearly unapproved recommendation. Redact sensitive data.
 
 ## Approval
 

@@ -31,6 +31,10 @@ This file is the **index**, not another requirements specification. Each accepte
 
 | [ADR-0013](0013-public-description-fixtures.md) | Public job descriptions in reusable test fixtures | Accepted (owner instruction) | FR-25; P1-004; #19 | ADR-0011 (description exclusion) |
 
+| [ADR-0014](0014-board-poll-role-policy.md) | Board-level role policy and mixed modes | Accepted (owner approval) | P2-002, P2-011; #55 | — |
+
+| [ADR-0015](0015-retain-duplicate-listings.md) | Retain duplicate listings and explore application policies | Accepted (owner approval) | FR-09, P2-008; #56, #59 | — |
+
 ## Minimal operating rules
 
 1. **Trigger / pause:** When the agent lacks confidence or cannot determine a consequential next step from approved requirements and evidence, **stop affected work and ask the human**. Record the question and `blocked` state on the Issue. When the answer produces a new requirement/design/implementation decision, an ADR and Issue backlink are mandatory. Ordinary clear, reversible local fixes do not need an ADR.

@@ -33,6 +33,7 @@ General, reusable guidance for Go projects. For **product-specific** contracts, 
 
 - Add/update tests in the same commit as changed behaviour. Use table-driven `testing` subtests for boundary conditions, invalid inputs, cancellation and error handling.
 - Mock external interfaces, not pure business logic; prefer `httptest`, fake clocks, fixtures and disposable local DBs to sleeping or depending on public services.
+- For services consuming external APIs, provide a local mock backed by representative, versioned local data and make mock, cached and live inputs easy to select through configuration. Reuse the same consumer contract and test failure responses. Keep offline modes offline, expose the selected source and provenance, and enforce the applicable permissions for live calls. Apply privacy and access rules to stored data.
 - Include failure recovery, duplicate writes, concurrency races, permissions, rate limits and negative paths when relevant.
 - Test migrations against a real disposable DB and verify transaction/uniqueness invariants; use fault injection where external effects may be ambiguous.
 - For race-prone code, run `go test -race ./...`; consider fuzz tests for untrusted parsers and URL boundaries.

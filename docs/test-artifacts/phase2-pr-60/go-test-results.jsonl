@@ -1,0 +1,172 @@
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent", "Time": "2026-12-08T04:51:43.198597312Z"}
+{"Action": "pass", "Elapsed": 0.14, "Package": "karun.tech/jobagent/cmd/admin", "Test": "TestRegistryAdminCommandsIntegration", "Time": "2026-12-08T04:51:47.017125122Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/admin", "Test": "TestAdminRejectsUnknownAndMalformedCommands", "Time": "2026-12-08T04:51:47.017432435Z"}
+{"Action": "pass", "Elapsed": 1.152, "Package": "karun.tech/jobagent/cmd/admin", "Time": "2026-12-08T04:51:48.02013716Z"}
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/api", "Time": "2026-12-08T04:51:48.900217154Z"}
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/board-mock", "Time": "2026-12-08T04:51:49.022528505Z"}
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/cron-wrapper", "Time": "2026-12-08T04:51:49.144606939Z"}
+{"Action": "pass", "Elapsed": 0.19, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestProductionCommandsHaveNoModelOrBrowserDependencies", "Time": "2026-12-08T04:51:50.010376578Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestDiscoveryFixtureHelper", "Time": "2026-12-08T04:51:50.010648899Z"}
+{"Action": "pass", "Elapsed": 1.88, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestDiscoveryCommandFixtureModesAndFailure", "Time": "2026-12-08T04:51:51.888432887Z"}
+{"Action": "pass", "Elapsed": 2.16, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestProductionDiscoveryCommandDeniesNetwork", "Time": "2026-12-08T04:51:54.044347298Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestRun", "Time": "2026-12-08T04:51:54.048610698Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestMonitorRejectsMissingSuccess", "Time": "2026-12-08T04:51:54.049965301Z"}
+{"Action": "pass", "Elapsed": 0.67, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestDiscoveryMonitorCommand", "Time": "2026-12-08T04:51:54.720050365Z"}
+{"Action": "pass", "Elapsed": 1.51, "Package": "karun.tech/jobagent/cmd/job-agent", "Test": "TestPollBoardsCachedModes", "Time": "2026-12-08T04:51:56.22856175Z"}
+{"Action": "pass", "Elapsed": 7.428, "Package": "karun.tech/jobagent/cmd/job-agent", "Time": "2026-12-08T04:51:57.23234427Z"}
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent/cmd/worker", "Time": "2026-12-08T04:51:57.29354611Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/audit", "Test": "TestAppendAndProtectIntegration", "Time": "2026-12-08T04:51:57.775611015Z"}
+{"Action": "pass", "Elapsed": 0.06, "Package": "karun.tech/jobagent/internal/audit", "Test": "TestPreviewIsolationIntegration", "Time": "2026-12-08T04:51:57.836227114Z"}
+{"Action": "pass", "Elapsed": 1.093, "Package": "karun.tech/jobagent/internal/audit", "Time": "2026-12-08T04:51:58.83844323Z"}
+{"Action": "pass", "Elapsed": 0.01, "Package": "karun.tech/jobagent/internal/boardmock", "Test": "TestHandlerUsesLocalFixtures", "Time": "2026-12-08T04:51:59.214302004Z"}
+{"Action": "pass", "Elapsed": 0.01, "Package": "karun.tech/jobagent/internal/boardmock", "Test": "TestCapturedDescriptionsProduceProviderShapes", "Time": "2026-12-08T04:51:59.224564961Z"}
+{"Action": "pass", "Elapsed": 0.11, "Package": "karun.tech/jobagent/internal/boardmock", "Test": "TestInvalidAndOversizedFixturesFail", "Time": "2026-12-08T04:51:59.33220503Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardmock", "Test": "TestSimulatedProviderFailures", "Time": "2026-12-08T04:51:59.332973768Z"}
+{"Action": "pass", "Elapsed": 1.139, "Package": "karun.tech/jobagent/internal/boardmock", "Time": "2026-12-08T04:52:00.339001814Z"}
+{"Action": "pass", "Elapsed": 0.05, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestBudgetedSourceCancellationBeforeRequest", "Time": "2026-12-08T04:52:01.088831312Z"}
+{"Action": "pass", "Elapsed": 0.03, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestProviderBudgetConcurrentAndRetryAfter", "Time": "2026-12-08T04:52:01.120287897Z"}
+{"Action": "pass", "Elapsed": 0.05, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestRateLimitDefersFollowingWorker", "Time": "2026-12-08T04:52:01.166909019Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestNewSourceRequiresExplicitModeAndDependencies", "Time": "2026-12-08T04:52:01.167656069Z"}
+{"Action": "pass", "Elapsed": 0.12, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestPollerHasNoModelOrBrowserDependencies", "Time": "2026-12-08T04:52:01.286978499Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestShadowDiffComparesListings", "Time": "2026-12-08T04:52:01.287657089Z"}
+{"Action": "pass", "Elapsed": 0.04, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestDispatchContinuesAfterBoardError", "Time": "2026-12-08T04:52:01.327685801Z"}
+{"Action": "pass", "Elapsed": 0.05, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestDispatchPipelineKeepsOtherBoardsMoving", "Time": "2026-12-08T04:52:01.374888229Z"}
+{"Action": "pass", "Elapsed": 0.04, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestBoardPolicyMixedRoleModes", "Time": "2026-12-08T04:52:01.416375815Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestRetryAfter", "Time": "2026-12-08T04:52:01.416524775Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestRetryDelay", "Time": "2026-12-08T04:52:01.416594098Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestClassifyProviderError", "Time": "2026-12-08T04:52:01.416726015Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestRunLiveDenialPreventsSourceRead", "Time": "2026-12-08T04:52:01.416944293Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestRunLiveRejectsInvalidLeaseBeforeRead", "Time": "2026-12-08T04:52:01.416983462Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestBoardKeyMatchesRegistryContract", "Time": "2026-12-08T04:52:01.417118752Z"}
+{"Action": "pass", "Elapsed": 0.01, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestLocalSources", "Time": "2026-12-08T04:52:01.422907415Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestValidateRejectsPartialJobs", "Time": "2026-12-08T04:52:01.423105954Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestValidateRejectsIncompleteOrDuplicateListings", "Time": "2026-12-08T04:52:01.424672719Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestMockRateLimitCarriesRetryTime", "Time": "2026-12-08T04:52:01.427542456Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestMockDoesNotFollowRedirects", "Time": "2026-12-08T04:52:01.429061046Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestMockIgnoresProxyEnvironment", "Time": "2026-12-08T04:52:01.431664473Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestMockCancelledContextDoesNotReachProvider", "Time": "2026-12-08T04:52:01.432077562Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestHTMLBoardRequiresSeparateTriage", "Time": "2026-12-08T04:52:01.432250333Z"}
+{"Action": "pass", "Elapsed": 0.14, "Package": "karun.tech/jobagent/internal/boardpoll", "Test": "TestClaimDueConcurrentAndExpired", "Time": "2026-12-08T04:52:01.57419949Z"}
+{"Action": "pass", "Elapsed": 1.545, "Package": "karun.tech/jobagent/internal/boardpoll", "Time": "2026-12-08T04:52:02.579330386Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/browser", "Test": "TestStubFailsClosed", "Time": "2026-12-08T04:52:03.056972817Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/browser", "Test": "TestBrokerIntegration/unlisted_origin", "Time": "2026-12-08T04:52:03.078723178Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/browser", "Test": "TestBrokerIntegration/unapproved_action", "Time": "2026-12-08T04:52:03.078932578Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/browser", "Test": "TestBrokerIntegration/expired", "Time": "2026-12-08T04:52:03.079152541Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/browser", "Test": "TestBrokerIntegration/wrong_policy_version", "Time": "2026-12-08T04:52:03.08187259Z"}
+{"Action": "pass", "Elapsed": 0.07, "Package": "karun.tech/jobagent/internal/browser", "Test": "TestBrokerIntegration", "Time": "2026-12-08T04:52:03.127679341Z"}
+{"Action": "pass", "Elapsed": 1.082, "Package": "karun.tech/jobagent/internal/browser", "Time": "2026-12-08T04:52:04.131236393Z"}
+{"Action": "pass", "Elapsed": 0.47, "Package": "karun.tech/jobagent/internal/catalog", "Test": "TestIngestReplayAndClosure", "Time": "2026-12-08T04:52:04.968884977Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/catalog", "Test": "TestNormalizeProviderListings", "Time": "2026-12-08T04:52:04.969237963Z"}
+{"Action": "pass", "Elapsed": 1.486, "Package": "karun.tech/jobagent/internal/catalog", "Time": "2026-12-08T04:52:05.971856922Z"}
+{"Action": "pass", "Elapsed": 0.1, "Package": "karun.tech/jobagent/internal/company", "Test": "TestMockHarnessDiscoversAndValidatesDynamicBoard", "Time": "2026-12-08T04:52:07.037218388Z"}
+{"Action": "pass", "Elapsed": 0.13, "Package": "karun.tech/jobagent/internal/company", "Test": "TestDiscoveryHasNoModelOrBrowserDependencies", "Time": "2026-12-08T04:52:07.167489046Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/company", "Test": "TestCandidates", "Time": "2026-12-08T04:52:07.167929661Z"}
+{"Action": "pass", "Elapsed": 0.16, "Package": "karun.tech/jobagent/internal/company", "Test": "TestDiscoveryIntegration", "Time": "2026-12-08T04:52:07.327172283Z"}
+{"Action": "pass", "Elapsed": 0.07, "Package": "karun.tech/jobagent/internal/company", "Test": "TestRegistryFixtureCorpus/inaccessible-board", "Time": "2026-12-08T04:52:07.412214688Z"}
+{"Action": "pass", "Elapsed": 0.06, "Package": "karun.tech/jobagent/internal/company", "Test": "TestRegistryFixtureCorpus/migrated-ats", "Time": "2026-12-08T04:52:07.471675473Z"}
+{"Action": "pass", "Elapsed": 0.08, "Package": "karun.tech/jobagent/internal/company", "Test": "TestRegistryFixtureCorpus/multiple-boards", "Time": "2026-12-08T04:52:07.549598635Z"}
+{"Action": "pass", "Elapsed": 0.04, "Package": "karun.tech/jobagent/internal/company", "Test": "TestRegistryFixtureCorpus/no-board", "Time": "2026-12-08T04:52:07.585584217Z"}
+{"Action": "pass", "Elapsed": 0.3, "Package": "karun.tech/jobagent/internal/company", "Test": "TestRegistryFixtureCorpus", "Time": "2026-12-08T04:52:07.627568198Z"}
+{"Action": "pass", "Elapsed": 0.8, "Package": "karun.tech/jobagent/internal/company", "Test": "TestInitialBoardRelevanceOfflineIntegration/greenhouse", "Time": "2026-12-08T04:52:08.423226948Z"}
+{"Action": "pass", "Elapsed": 0.66, "Package": "karun.tech/jobagent/internal/company", "Test": "TestInitialBoardRelevanceOfflineIntegration/ashby", "Time": "2026-12-08T04:52:09.087871979Z"}
+{"Action": "pass", "Elapsed": 1.46, "Package": "karun.tech/jobagent/internal/company", "Test": "TestInitialBoardRelevanceOfflineIntegration", "Time": "2026-12-08T04:52:09.087884111Z"}
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/company", "Test": "TestAuthorisedPublicBoards", "Time": "2026-12-08T04:52:09.087940652Z"}
+{"Action": "pass", "Elapsed": 0.05, "Package": "karun.tech/jobagent/internal/company", "Test": "TestBoardMetadataIntegration", "Time": "2026-12-08T04:52:09.138413534Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/company", "Test": "TestBoardObservations/greenhouse", "Time": "2026-12-08T04:52:09.139841293Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/company", "Test": "TestBoardObservations/ashby", "Time": "2026-12-08T04:52:09.140949141Z"}
+{"Action": "pass", "Elapsed": 0.01, "Package": "karun.tech/jobagent/internal/company", "Test": "TestBoardObservations", "Time": "2026-12-08T04:52:09.145528405Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/company", "Test": "TestSkillsOnlyFromPublicDescriptions/greenhouse", "Time": "2026-12-08T04:52:09.161263993Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/company", "Test": "TestSkillsOnlyFromPublicDescriptions/ashby", "Time": "2026-12-08T04:52:09.185798353Z"}
+{"Action": "pass", "Elapsed": 0.04, "Package": "karun.tech/jobagent/internal/company", "Test": "TestSkillsOnlyFromPublicDescriptions", "Time": "2026-12-08T04:52:09.18580823Z"}
+{"Action": "pass", "Elapsed": 0.03, "Package": "karun.tech/jobagent/internal/company", "Test": "TestDescriptionFixturesExcludeContactDetails", "Time": "2026-12-08T04:52:09.21626466Z"}
+{"Action": "pass", "Elapsed": 0.07, "Package": "karun.tech/jobagent/internal/company", "Test": "TestRegistryIntegration", "Time": "2026-12-08T04:52:09.290876733Z"}
+{"Action": "pass", "Elapsed": 0.05, "Package": "karun.tech/jobagent/internal/company", "Test": "TestImportIntegration", "Time": "2026-12-08T04:52:09.340997409Z"}
+{"Action": "pass", "Elapsed": 0.32, "Package": "karun.tech/jobagent/internal/company", "Test": "TestScheduledPreventsConcurrentRuns", "Time": "2026-12-08T04:52:09.658376537Z"}
+{"Action": "pass", "Elapsed": 0.35, "Package": "karun.tech/jobagent/internal/company", "Test": "TestScheduledRotationFailureAndRestart", "Time": "2026-12-08T04:52:10.00983528Z"}
+{"Action": "pass", "Elapsed": 0.5, "Package": "karun.tech/jobagent/internal/company", "Test": "TestScheduledRealInspectorPolicyAndReplay", "Time": "2026-12-08T04:52:10.513679638Z"}
+{"Action": "pass", "Elapsed": 0.04, "Package": "karun.tech/jobagent/internal/company", "Test": "TestTierRoutesRequireBearerAuthentication", "Time": "2026-12-08T04:52:10.557733249Z"}
+{"Action": "pass", "Elapsed": 0.28, "Package": "karun.tech/jobagent/internal/company", "Test": "TestProviderValidationIntegration", "Time": "2026-12-08T04:52:10.83589777Z"}
+{"Action": "pass", "Elapsed": 4.911, "Package": "karun.tech/jobagent/internal/company", "Time": "2026-12-08T04:52:11.840996694Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/cronrun", "Test": "TestHistoryLifecycle", "Time": "2026-12-08T04:52:12.32377206Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/cronrun", "Test": "TestWrapperRecordsChildFailure", "Time": "2026-12-08T04:52:12.341465855Z"}
+{"Action": "pass", "Elapsed": 0.01, "Package": "karun.tech/jobagent/internal/cronrun", "Test": "TestWrapperRejectsInsecureLogBeforeStartingRun", "Time": "2026-12-08T04:52:12.352211174Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/cronrun", "Test": "TestWrapperRecordsFailureToStart", "Time": "2026-12-08T04:52:12.368125074Z"}
+{"Action": "pass", "Elapsed": 1.01, "Package": "karun.tech/jobagent/internal/cronrun", "Test": "TestWrapperRecordsCancellation", "Time": "2026-12-08T04:52:13.376839363Z"}
+{"Action": "pass", "Elapsed": 2.084, "Package": "karun.tech/jobagent/internal/cronrun", "Time": "2026-12-08T04:52:14.380921948Z"}
+{"Action": "pass", "Elapsed": 0.09, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestMonitorHasNoModelOrBrowserDependencies", "Time": "2026-12-08T04:52:14.927137174Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestEvaluateMissingStaleAndHealthy", "Time": "2026-12-08T04:52:14.927304478Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestEvaluateProviderAnomalies", "Time": "2026-12-08T04:52:14.927500992Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestLongCadenceDoesNotTriggerPrematureStaleness", "Time": "2026-12-08T04:52:14.927638275Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestMissedCronCount", "Time": "2026-12-08T04:52:14.927840218Z"}
+{"Action": "pass", "Elapsed": 0.07, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestAlertCooldownAndRecovery", "Time": "2026-12-08T04:52:14.997699964Z"}
+{"Action": "pass", "Elapsed": 0.33, "Package": "karun.tech/jobagent/internal/monitor", "Test": "TestLoadIgnoresOfflineSnapshotsForFreshness", "Time": "2026-12-08T04:52:15.326337976Z"}
+{"Action": "pass", "Elapsed": 1.501, "Package": "karun.tech/jobagent/internal/monitor", "Time": "2026-12-08T04:52:16.3289303Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/httpclient", "Test": "TestPublicAddress", "Time": "2026-12-08T04:52:16.723194393Z"}
+{"Action": "pass", "Elapsed": 0.3, "Package": "karun.tech/jobagent/internal/platform/httpclient", "Test": "TestSafeFetch", "Time": "2026-12-08T04:52:17.02711994Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/httpclient", "Test": "TestRejectsMixedPrivateDNS", "Time": "2026-12-08T04:52:17.027631284Z"}
+{"Action": "pass", "Elapsed": 0.01, "Package": "karun.tech/jobagent/internal/platform/httpclient", "Test": "TestRedirectChecksTargetRobots", "Time": "2026-12-08T04:52:17.038738129Z"}
+{"Action": "pass", "Elapsed": 1.33, "Package": "karun.tech/jobagent/internal/platform/httpclient", "Time": "2026-12-08T04:52:18.045365352Z"}
+{"Action": "skip", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/langfuse", "Test": "TestCollectorRedactsGeneration", "Time": "2026-12-08T04:52:18.902539246Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/langfuse", "Test": "TestProviderRejectsRemoteEndpoints", "Time": "2026-12-08T04:52:18.902814523Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/langfuse", "Test": "TestGenerationOTLP", "Time": "2026-12-08T04:52:18.907819535Z"}
+{"Action": "pass", "Elapsed": 1.019, "Package": "karun.tech/jobagent/internal/platform/langfuse", "Time": "2026-12-08T04:52:19.911823181Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/observability", "Test": "TestJSONLogging", "Time": "2026-12-08T04:52:21.099854004Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/observability", "Test": "TestTracePropagation", "Time": "2026-12-08T04:52:21.100137651Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/observability", "Test": "TestMetricDimensions", "Time": "2026-12-08T04:52:21.100552453Z"}
+{"Action": "pass", "Elapsed": 1.014, "Package": "karun.tech/jobagent/internal/platform/observability", "Time": "2026-12-08T04:52:22.103641642Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/service", "Test": "TestHealthEndpoints/live_when_unavailable", "Time": "2026-12-08T04:52:22.83713875Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/service", "Test": "TestHealthEndpoints/ready", "Time": "2026-12-08T04:52:22.837369153Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/service", "Test": "TestHealthEndpoints/unavailable", "Time": "2026-12-08T04:52:22.837556035Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/service", "Test": "TestHealthEndpoints/unknown", "Time": "2026-12-08T04:52:22.837748112Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/service", "Test": "TestHealthEndpoints", "Time": "2026-12-08T04:52:22.837859931Z"}
+{"Action": "pass", "Elapsed": 1.015, "Package": "karun.tech/jobagent/internal/platform/service", "Time": "2026-12-08T04:52:23.841434768Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/platform/skillterms", "Test": "TestFingerprintMatchesBoundedExactPhrases", "Time": "2026-12-08T04:52:24.06100035Z"}
+{"Action": "pass", "Elapsed": 1.011, "Package": "karun.tech/jobagent/internal/platform/skillterms", "Time": "2026-12-08T04:52:25.063445119Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/live", "Time": "2026-12-08T04:52:25.483870787Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/axis_default", "Time": "2026-12-08T04:52:25.484003673Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/audit_wins", "Time": "2026-12-08T04:52:25.484243314Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/off_wins", "Time": "2026-12-08T04:52:25.484387286Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/disabled_company", "Time": "2026-12-08T04:52:25.484518986Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/disabled_role", "Time": "2026-12-08T04:52:25.484707086Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/emergency", "Time": "2026-12-08T04:52:25.484893268Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/denied_source", "Time": "2026-12-08T04:52:25.485047374Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/unassigned", "Time": "2026-12-08T04:52:25.485225316Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/excluded", "Time": "2026-12-08T04:52:25.485346827Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/unassigned_intake", "Time": "2026-12-08T04:52:25.485553727Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/hard_limit", "Time": "2026-12-08T04:52:25.485653743Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/override_cannot_elevate", "Time": "2026-12-08T04:52:25.485833136Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep/submission_needs_approval", "Time": "2026-12-08T04:52:25.485997813Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestResolveStep", "Time": "2026-12-08T04:52:25.486120711Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestRecordStepIntegration", "Time": "2026-12-08T04:52:25.505116185Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/policy", "Test": "TestSourcePolicyIntegration", "Time": "2026-12-08T04:52:25.525346187Z"}
+{"Action": "pass", "Elapsed": 1.052, "Package": "karun.tech/jobagent/internal/policy", "Time": "2026-12-08T04:52:26.5278656Z"}
+{"Action": "pass", "Elapsed": 0.03, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestBoardIntakeGuardIntegration", "Time": "2026-12-08T04:52:27.182289578Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestPublicBoardSnapshotsOffline/greenhouse", "Time": "2026-12-08T04:52:27.182809516Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestPublicBoardSnapshotsOffline/ashby", "Time": "2026-12-08T04:52:27.183221434Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestPublicBoardSnapshotsOffline", "Time": "2026-12-08T04:52:27.183338111Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/title", "Time": "2026-12-08T04:52:27.183654352Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/skill", "Time": "2026-12-08T04:52:27.183712761Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/wrong_location", "Time": "2026-12-08T04:52:27.183869325Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/unknown_location", "Time": "2026-12-08T04:52:27.184053112Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/unknown_source", "Time": "2026-12-08T04:52:27.184214813Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/denied_source", "Time": "2026-12-08T04:52:27.184392344Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation/no_title_or_skill", "Time": "2026-12-08T04:52:27.184582501Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestEvaluateObservation", "Time": "2026-12-08T04:52:27.184778825Z"}
+{"Action": "pass", "Elapsed": 0.03, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestLoadKnowledgeVersionsIntegration", "Time": "2026-12-08T04:52:27.217525295Z"}
+{"Action": "pass", "Elapsed": 0.24, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestSyntheticKnowledgeToProposalIntegration", "Time": "2026-12-08T04:52:27.45650536Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestProposalIdentityConstraintsIntegration", "Time": "2026-12-08T04:52:27.474777585Z"}
+{"Action": "pass", "Elapsed": 0.12, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestProposePolicyAndDeduplicationIntegration", "Time": "2026-12-08T04:52:27.596795093Z"}
+{"Action": "pass", "Elapsed": 0.02, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestListProposalsIntegration", "Time": "2026-12-08T04:52:27.61518161Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/title", "Time": "2026-12-08T04:52:27.615242847Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/skills", "Time": "2026-12-08T04:52:27.615265921Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/both", "Time": "2026-12-08T04:52:27.615280328Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/neither", "Time": "2026-12-08T04:52:27.615323881Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/geography", "Time": "2026-12-08T04:52:27.615469778Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/career", "Time": "2026-12-08T04:52:27.615572934Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/source", "Time": "2026-12-08T04:52:27.615717744Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/unknown_gate", "Time": "2026-12-08T04:52:27.615840233Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/unknown_alternatives", "Time": "2026-12-08T04:52:27.616001965Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant/invalid_gate", "Time": "2026-12-08T04:52:27.616194911Z"}
+{"Action": "pass", "Elapsed": 0, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestRelevant", "Time": "2026-12-08T04:52:27.616258913Z"}
+{"Action": "pass", "Elapsed": 0.09, "Package": "karun.tech/jobagent/internal/tiers", "Test": "TestTierManagementIntegration", "Time": "2026-12-08T04:52:27.706295406Z"}
+{"Action": "pass", "Elapsed": 1.571, "Package": "karun.tech/jobagent/internal/tiers", "Time": "2026-12-08T04:52:28.710806924Z"}
