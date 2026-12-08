@@ -29,7 +29,7 @@ The owner did not assert a verified policy for any particular employer or author
 
 ## Proposed decision and rationale
 
-Keep separate source listings in Phase 2. Continue to expose and dismiss suspected duplicate candidates, with no confirmation or merge action in this phase. At the end of the phase, after the basic services are running and tested, conduct the scoped scenario and design discussion in #59 before choosing application safeguards or future merging behavior.
+Keep separate source listings in Phase 2. Continue to expose and dismiss suspected duplicate candidates; a merge action is deferred. At the end of the phase, after the basic services are running and tested, conduct the scoped scenario and design discussion in #59 before choosing application safeguards, non-merging links or future merging behavior.
 
 ## Consequences and migration
 
