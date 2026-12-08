@@ -12,4 +12,7 @@ provider-shaped responses. It synthesizes identifiers and listing status, marks
 responses with `X-Job-Agent-Fixture: synthetic-projection`, and does not
 represent current listings or a complete board. See
 [testdata/board_snapshots/README.md](../testdata/board_snapshots/README.md).
-The Poller mode selector is still under implementation.
+Set `POLL_SOURCE=mock` and `POLL_MOCK_URL=http://127.0.0.1:8089` when
+running `job-agent poll-boards --once`. Use `POLL_SOURCE=cached` with
+`POLL_CACHE_DIR` for recorded provider-shaped responses, or `POLL_SOURCE=live`
+for permitted provider reads. See [CRON.md](CRON.md) for configuration.
